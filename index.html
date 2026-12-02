@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自然環資保育小遊戲</title>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E3F0EA;--card:#fff;--ink:#16241C;--muted:#56695E;--brand:#C2410C;--line:#C9DCD1}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1813;--card:#17241C;--ink:#E5F0E9;--muted:#9CB3A5;--brand:#F08A4B;--line:#2B3D33}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.7}
+.wrap{max-width:880px;margin:0 auto;padding:32px 18px 56px}
+h1,h2{font-family:"Huninn","Noto Sans TC",sans-serif;font-weight:400;margin:0}
+h1{font-size:40px;color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:24px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:24px}
+.btn{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:12px;background:var(--brand);color:#fff;text-decoration:none;font-weight:700}
+.btn.ghost{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+.muted{color:var(--muted)}
+footer{margin-top:32px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>自然環資保育小遊戲</h1>
+  <p class="muted">用遊戲認識臺灣的野生動物和保育工作。由財團法人自然保育與環境資訊基金會製作。</p>
+  <div class="grid">
+    <div class="card">
+      <h2>🦦 圈粉動物園</h2>
+      <p class="muted">木柵．臺灣動物區版</p>
+      <p>認養石虎、穿山甲、臺灣黑熊，改善牠們的生活，也要管好經費。最後誰的園區保育總價值最高，誰就是保育經營管理大師！</p>
+      <a class="btn" href="games/quanfen-zoo/">開始玩</a>
+    </div>
+    <div class="card">
+      <h2>🌱 更多遊戲</h2>
+      <p class="muted">開發中，敬請期待。</p>
+    </div>
+  </div>
+  <a class="btn ghost" href="https://forms.gle/bQUhGydiH3BMfcGk9" target="_blank" rel="noopener">💬 意見回饋</a>
+  <a class="btn ghost" href="https://tnf.neticrm.tw/civicrm/contribute/transact?reset=1&id=3" target="_blank" rel="noopener">捐款支持自然環資</a>
+  <footer class="muted">© 財團法人自然保育與環境資訊基金會｜遊戲中的新聞取材自環境資訊中心與臺北市立動物園官網</footer>
+</div>
+</body>
+</html>

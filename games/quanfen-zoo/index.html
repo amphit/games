@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>圈粉動物園｜木柵．臺灣動物區版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E3F0EA; --surface:#FFFFFF; --ink:#16241C; --muted:#56695E; --line:#C9DCD1;
+  --brand:#C2410C; --on-brand:#FFFFFF; --center:#F3FAF6; --good:#1F7A45; --bad:#B42318;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1813; --surface:#17241C; --ink:#E5F0E9; --muted:#9CB3A5; --line:#2B3D33;
+    --brand:#F08A4B; --on-brand:#1A0D04; --center:#121E17; --good:#7DD3A0; --bad:#F2877A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1813; --surface:#17241C; --ink:#E5F0E9; --muted:#9CB3A5; --line:#2B3D33;
+  --brand:#F08A4B; --on-brand:#1A0D04; --center:#121E17; --good:#7DD3A0; --bad:#F2877A; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:16px;line-height:1.6}
+h1,h2,.disp{font-family:"Huninn","Noto Sans TC",sans-serif;font-weight:400;line-height:1.25;margin:0}
+button,select,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.hidden{display:none !important}
+.muted{color:var(--muted)}
+.btn{border:2px solid var(--brand);background:var(--surface);color:var(--brand);border-radius:12px;padding:9px 16px;font-weight:700}
+.btn.primary{background:var(--brand);color:var(--on-brand)}
+a.btn{text-decoration:none;display:inline-block}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* setup */
+.setup{max-width:620px;margin:0 auto;padding:28px 16px 48px}
+.logo{font-family:"Huninn","Noto Sans TC",sans-serif;font-size:52px;color:var(--brand);line-height:1.1}
+.logo small{display:block;font-size:20px;color:var(--ink);margin-top:6px}
+.setup p{max-width:34em}
+.prow{display:grid;grid-template-columns:38px 140px 1fr 80px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.prow .tk{font-size:30px;text-align:center}
+.prow input,.prow select,.opt select{width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.opt{display:flex;gap:10px;align-items:center;margin:16px 0;flex-wrap:wrap}
+.opt select{width:auto}
+.counts{display:flex;gap:8px;margin:6px 0 14px}
+.counts button{width:58px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700}
+.counts button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+
+/* game */
+.layout{display:grid;grid-template-columns:auto minmax(260px,320px);gap:12px;max-width:1600px;justify-content:center;margin:0 auto;padding:8px 12px;align-items:start}
+.side{max-height:calc(100vh - 64px);max-height:calc(100dvh - 64px);overflow:auto}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.side{max-height:none}.board{width:100%}}
+.board{display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);aspect-ratio:4/3;width:min(calc((100vh - 64px)*4/3),calc(100vw - 360px));width:min(calc((100dvh - 64px)*4/3),calc(100vw - 360px));gap:3px;background:var(--line);padding:3px;border-radius:14px}
+.cell{position:relative;background:var(--surface);border:0;border-radius:5px;padding:1px 1px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;overflow:hidden;color:var(--ink);font-size:clamp(8px,1.1vw,14px);line-height:1.15}
+.cell .band{position:absolute;inset:0 0 auto 0;height:16%}
+.cell .em{font-size:clamp(13px,2.2vw,26px);margin-top:14%}
+.cell .nm{font-weight:700}
+.cell .pr{color:var(--muted);font-size:.9em}
+.cell .lv{font-size:.85em;letter-spacing:-1px}
+.cell .own{position:absolute;inset:auto 0 0 0;height:7px}
+.cell .toks{position:absolute;right:2px;bottom:9px;display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;gap:1px;max-width:96%}
+.tkn{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);font-size:clamp(12px,2.7vw,19px);line-height:1;transition:transform .2s}
+.tkn svg,.ob svg{width:1.25em;height:1.25em}
+svg.av{width:1.3em;height:1.3em;vertical-align:-.3em}
+.prow .pv svg{width:34px;height:34px;vertical-align:middle}
+.tkn.mv{transform:scale(1.4);position:relative;z-index:3}
+.cell .band .set{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:.75em;font-weight:700}
+.cell.canup{animation:glow 1.1s ease-in-out infinite}
+@keyframes glow{50%{filter:brightness(1.15);transform:scale(1.04)}}
+@media (prefers-reduced-motion: reduce){.cell.canup{animation:none;outline:3px solid var(--brand);outline-offset:-3px}.tkn{transition:none}}
+.chips{display:flex;flex-wrap:nowrap;gap:2px;margin-top:2px;overflow:hidden;white-space:nowrap}
+.chip{font-size:13px;border:2px solid;border-radius:6px;padding:0 1px;background:var(--surface);flex:none}
+.top select{padding:4px 6px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.cpubar{height:4px;background:var(--brand);border-radius:2px;width:0}
+.cell.corner{background:var(--center)}
+.cell.corner .em{margin-top:8%}
+.cell.mort{opacity:.55}
+.cell.here{outline:3px dashed var(--ink);outline-offset:-4px}
+.cell .ob{position:absolute;left:2px;top:18%;display:grid;place-items:center;width:1.55em;height:1.55em;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);font-size:clamp(11px,2.5vw,17px);line-height:1}
+.cell.owned .nm{text-decoration:underline;text-decoration-thickness:2px}
+.center{grid-column:2/9;grid-row:2/9;background:var(--center);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;text-align:center}
+.center .logo{font-size:clamp(24px,6vw,44px)}
+.center .logo small{font-size:clamp(11px,2.4vw,16px)}
+.turnline{font-size:clamp(14px,2.8vw,20px);font-weight:700;padding:4px 14px;border-radius:999px;color:#fff}
+.dice{display:flex;gap:10px}
+.die{width:clamp(38px,8vw,54px);height:clamp(38px,8vw,54px);border-radius:10px;background:var(--surface);border:2px solid var(--ink);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:5px}
+.die i{width:70%;aspect-ratio:1;border-radius:50%;background:var(--ink);place-self:center;visibility:hidden}
+.die i.on{visibility:visible}
+.die.roll{animation:wob .12s linear infinite}
+@keyframes wob{0%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}100%{transform:rotate(-10deg)}}
+.cbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.msg{font-size:clamp(12px,2.5vw,16px);min-height:2.8em;max-width:28em;font-weight:500}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.pl{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.pl:last-child{border-bottom:0}
+.pl .tk{font-size:26px;text-align:center}
+.pl .nm{font-weight:700}
+.pl .cash{font-size:18px;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.pl.now{background:var(--center);border-radius:10px}
+.pl.out{opacity:.45;text-decoration:line-through}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.log{list-style:none;margin:0;padding:0;font-size:14px;max-height:260px;overflow:auto}
+.log li{padding:3px 0;border-bottom:1px dashed var(--line)}
+.top{display:flex;align-items:center;gap:10px;max-width:1600px;margin:0 auto;padding:6px 12px 0;height:44px}
+.top .sp{flex:1}
+.hint{font-size:13px}
+
+dialog{border:0;border-radius:18px;padding:0;width:min(440px,92vw);background:var(--surface);color:var(--ink);box-shadow:0 18px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(8,20,14,.55)}
+.dh{padding:14px 18px;border-radius:18px 18px 0 0;background:var(--brand);color:var(--on-brand)}
+.dh .tag{font-size:13px;opacity:.9}
+.dh h2{font-size:24px}
+.db{padding:14px 18px 4px}
+.db p{margin:0 0 8px}
+.db table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.db td{padding:3px 4px;border-bottom:1px solid var(--line)}
+.db td:last-child{text-align:right}
+.db tr.cur td{font-weight:700;background:var(--center)}
+.dbtns{display:flex;flex-direction:column;gap:8px;padding:10px 18px 18px}
+.res{border-top:2px solid var(--line);padding:14px 0}
+.res .big{font-size:26px;font-weight:700;color:var(--brand)}
+</style>
+</head>
+<body>
+
+<section id="setup" class="setup">
+  <div class="logo">圈粉動物園<small>木柵．臺灣動物區版</small></div>
+  <p>擲骰子繞園一圈，認養動物、提升牠們的生活品質。別人來看你的動物，要付觀賞費給你。最後誰的「園區保育總價值」最高，誰就是保育經營管理大師！</p>
+  <div class="muted" id="cntLbl">幾個人玩？（可以讓電腦當對手）</div>
+  <div class="counts" role="group" aria-labelledby="cntLbl" id="counts"></div>
+  <div id="prows"></div>
+  <div class="opt"><label for="rounds">玩幾輪：</label>
+    <select id="rounds"><option value="8">8 輪（約20分鐘）</option><option value="12" selected>12 輪（約30分鐘）</option><option value="16">16 輪</option><option value="0">不限，玩到剩一人</option></select>
+    <label for="diff">難度：</label><select id="diff"><option value="easy">輕鬆（你的起始金+50%）</option><option value="normal" selected>普通</option><option value="hard">挑戰（−30%）</option></select>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="startBtn">開始遊戲</button>
+    <button class="btn hidden" id="resumeBtn">繼續上一局</button>
+    <button class="btn" id="storyBtn">📖 遊戲故事</button>
+  </div>
+</section>
+
+<div id="game" class="hidden">
+  <header class="top"><span class="disp" style="font-size:22px;color:var(--brand)">圈粉動物園</span><span class="muted">木柵．臺灣動物區版</span><span class="sp"></span><label class="muted" for="speedSel">速度</label><select id="speedSel"><option value="slow">慢</option><option value="mid">中</option><option value="fast">快</option></select><button class="btn" id="quitBtn" style="padding:5px 12px;font-size:14px">重新開始</button></header>
+  <div class="layout">
+    <div class="board" id="board">
+      <div class="center">
+        <div class="turnline" id="turnline"></div>
+        <div class="dice"><div class="die" id="d1"></div><div class="die" id="d2"></div></div>
+        <div class="cbtns">
+          <button class="btn primary" id="rollBtn">擲骰子</button>
+          <button class="btn hidden" id="endBtn">結束回合</button>
+        </div>
+        <div class="msg" id="msg"></div>
+        <div class="hint muted" id="roundline"></div>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="card" id="players"></div>
+      <div class="card"><div class="hint muted">走到自己認養的動物時，可以升一級。同組認養 2 隻 ×2、3 隻 ×3（未升級時）。點自己的動物格可以借展。</div></div>
+      <div class="card"><ol class="log" id="log" aria-live="polite"></ol></div>
+      <div class="card"><div class="muted" style="font-size:13px">🌱 你知道嗎？</div><div id="tipBox" style="font-size:14px"></div></div>
+      <div class="card" id="linksCard" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    </aside>
+  </div>
+</div>
+
+<section id="over" class="setup hidden"></section>
+<dialog id="dlg"><div id="dlgIn"></div></dialog>
+
+<script>
+/* ================= 場館資料包：換場館只要換這一段 ================= */
+const ED={
+  id:'muzha-taiwan', title:'圈粉動物園', sub:'木柵．臺灣動物區版',
+  links:{feedback:'https://forms.gle/bQUhGydiH3BMfcGk9',donate:'https://tnf.neticrm.tw/civicrm/contribute/transact?reset=1&id=3'},
+  start:15000, go:2000, crisisRound:50, crisisPct:{easy:20,normal:30,hard:50}, jailFine:500, jailPos:8,
+  levels:['未升級','🌳 棲地改造','🧸 行為豐富化','🙈 宣導動物會躲藏','🐣 自然繁殖成功','🌄 野放復育成功'],
+  groups:{hill:{name:'淺山組',color:'#8A6A48'},night:{name:'夜行組',color:'#5B4B8A'},forest:{name:'森林組',color:'#2E7D4F'},grass:{name:'草地組',color:'#C99A06'},high:{name:'高山組',color:'#3F7FAE'},gone:{name:'消失組',color:'#B23A48'}},
+  spaces:[
+    {t:'go',name:'開園',em:'🎟️',desc:'經過或停在這裡，領門票收入 2,000 元。'},
+    {t:'prop',name:'領角鴞',em:'🦉',g:'hill',price:600,up:500,rent:[20,100,300,900,1600,2500]},
+    {t:'card',deck:'event',name:'園區事件',em:'🎪'},
+    {t:'prop',name:'石虎',em:'🐈',g:'hill',price:600,up:500,rent:[40,200,600,1800,3200,4500]},
+    {t:'prop',name:'穿山甲',em:'🐾',g:'hill',price:1000,up:500,rent:[60,300,900,2700,4000,5500]},
+    {t:'station',name:'捷運動物園站',em:'🚇',price:2000},
+    {t:'tax',name:'飼料費',em:'🥕',amount:2000},
+    {t:'prop',name:'鼬獾',em:'🦡',g:'night',price:1000,up:500,rent:[60,300,900,2700,4000,5500]},
+    {t:'jail',name:'服務台',em:'🏫',desc:'只是路過看看。被送來上保育課的人，要在這裡待到離開為止。'},
+    {t:'prop',name:'白鼻心',em:'🦝',g:'night',price:1200,up:500,rent:[80,400,1000,3000,4500,6000]},
+    {t:'util',name:'保育研究中心',em:'🔬',price:1500,desc:'動物園的保育研究基地。'},
+    {t:'prop',name:'臺灣獼猴',em:'🐒',g:'forest',price:1400,up:1000,rent:[100,500,1500,4500,6250,7500]},
+    {t:'prop',name:'臺灣野豬',em:'🐗',g:'forest',price:1400,up:1000,rent:[100,500,1500,4500,6250,7500]},
+    {t:'station',name:'貓纜動物園站',em:'🚡',price:2000},
+    {t:'card',deck:'news',name:'保育新聞',em:'📰'},
+    {t:'prop',name:'臺灣黑熊',em:'🐻',g:'forest',price:1600,up:1000,rent:[120,600,1800,5000,7000,9000]},
+    {t:'park',name:'休息涼亭',em:'⛱️',desc:'坐下來休息，什麼事都不會發生。'},
+    {t:'prop',name:'梅花鹿',em:'🦌',g:'grass',price:1800,up:1000,rent:[140,700,2000,5500,7500,9500]},
+    {t:'card',deck:'event',name:'園區事件',em:'🎪'},
+    {t:'prop',name:'山羌',em:'🦌',g:'grass',price:1800,up:1000,rent:[140,700,2000,5500,7500,9500]},
+    {t:'util',name:'救傷收容中心',em:'🏥',price:1500,desc:'收容受傷、被查緝的野生動物。'},
+    {t:'station',name:'貓纜動物園南站',em:'🚡',price:2000},
+    {t:'prop',name:'臺灣野山羊',em:'🐐',g:'high',price:2200,up:1500,rent:[180,900,2500,7000,8750,10500]},
+    {t:'prop',name:'臺灣水鹿',em:'🦌',g:'high',price:2400,up:1500,rent:[200,1000,3000,7500,9250,11000]},
+    {t:'gojail',name:'違規餵食',em:'🚫',desc:'被保育員看到你餵食動物！直接去服務台上保育課。'},
+    {t:'donate',name:'自然環資基金會',em:'🌱',amount:1000,pct:5,opct:2,story:'自然保育與環境資訊基金會正在推動「民間保育地」，守護野外的森林、溪流和濕地。野外棲地保住了，你照顧的動物的野外親戚也能活下去，大家更想來認識牠們。'},
+    {t:'card',deck:'news',name:'保育新聞',em:'📰'},
+    {t:'prop',name:'歐亞水獺',em:'🦦',g:'gone',price:3500,up:2000,rent:[350,1750,5000,11000,13000,15000]},
+    {t:'station',name:'園區接駁車站',em:'🚌',price:2000},
+    {t:'donate',name:'環境資訊中心',em:'📡',amount:600,pct:3,opct:1,story:'環境資訊中心每天報導臺灣和世界各地的環境與保育新聞。越多人知道身邊的動植物朋友正面臨什麼事，就越會去關心和愛護牠們。'},
+    {t:'tax',name:'設施維修費',em:'🧹',amount:1000},
+    {t:'prop',name:'雲豹',em:'🐆',g:'gone',price:4000,up:2000,rent:[500,2000,6000,14000,17000,20000]}
+  ],
+  decks:{
+    news:[
+{"title":"今年首起石虎路殺","text":"2026年1月，彰化和美發生今年全國第一起石虎路殺。大家一起出錢做動物通道。","all":-500,"src":"https://e-info.org.tw/node/242812"},
+{"title":"防路殺防護網","text":"2026年6月，彰化在公路設置防石虎路殺的防護網。","group":"hill","per":1000,"src":"https://e-info.org.tw/taxonomy/term/16952"},
+{"title":"阿里山31年首見石虎","text":"2026年11月，阿里山睽違31年再次拍到石虎，海拔1,752公尺。","money":1500,"src":"https://e-info.org.tw/taxonomy/term/16952"},
+{"title":"小黑熊重返山林","text":"2026年6月，花蓮小黑熊「Ciang」照養半年、體重增加3倍後重返山林。","money":2000,"src":"https://e-info.org.tw/tag/%E5%8F%B0%E7%81%A3%E9%BB%91%E7%86%8A"},
+{"title":"黑熊阿里曼送動物園","text":"2026年1月，三度侵擾部落的台灣黑熊「阿里曼」被捕捉後，送臺北市立動物園安置。你分擔照護費。","money":-1000,"src":"https://e-info.org.tw/tag/%E5%8F%B0%E7%81%A3%E9%BB%91%E7%86%8A"},
+{"title":"焚化爐預定地有石虎","text":"2026年8月，南投名間焚化爐預定地拍到石虎，縣府將做生態調查。你出錢支持調查。","money":-500,"src":"https://www.e-info.org.tw/node/243811"},
+{"title":"石虎百年滅絕危機","text":"學者估計，路殺加上雞舍衝突，石虎100年內滅絕機率高達94.7%。你的每一級升級付 250 元改善棲地；🌄野放復育成功的動物每隻付 1,000 元。","repair":250,"repairTop":1000,"src":"https://e-info.org.tw/node/234708"},
+{"title":"阿里山黑熊穩定族群","text":"阿里山連續4年記錄到台灣黑熊，已有穩定族群。","group":"forest","per":500,"src":"https://e-info.org.tw/node/243518"},
+{"title":"挪威為瀕危物種讓步","text":"2026年1月，挪威為保護瀕危物種，延後開發稀土礦區。","all":300,"src":"https://e-info.org.tw/node/242812"},
+{"title":"紐約州擴大禁塑","text":"2026年1月，紐約州擴大禁用保麗龍和旅館小塑膠瓶。","money":500,"src":"https://e-info.org.tw/node/242812"},
+{"title":"穿山甲到歐洲","text":"動物園送穿山甲到捷克布拉格動物園，2023年歐洲第一隻存活的穿山甲寶寶誕生。國際合作獎金入帳。","money":1500,"src":"https://www-ws.gov.taipei/001/Upload/432/relfile/21493/8923170/8b5bf2ec-7fe1-4377-b23a-0354ca571993.pdf"},
+{"title":"開園囉","text":"前進到「開園」，領門票收入。","moveTo":0},
+{"title":"走錯路","text":"後退 3 格。","back":3},
+{"title":"保育守則滿分","text":"你熟讀保育守則，得到「免上課卡」一張。","jailCard":1},
+{"title":"樹懶納入管制","text":"2025年底華盛頓公約大會決議，把兩種樹懶納入國際貿易管制，遏止非法寵物買賣。","money":500,"src":"https://e-info.org.tw/node/242815"},
+{"title":"瀕危鯨魚的命運","text":"2026年8月報導：美國以國安為由，不到20分鐘就決定了51頭瀕危鯨魚的命運。","money":-500,"src":"https://e-info.org.tw/section/column"},
+{"title":"外來入侵種警訊","text":"聯合國報告指出，外來入侵種是六成動植物滅絕的主要原因之一。","all":-300,"src":"https://www.e-info.org.tw/node/237561"},
+{"title":"野生動物是氣候盟友","text":"2026年5月專欄：從歐洲河狸到霧峰黑翅鳶，野生動物是氣候行動的好盟友。","money":500,"src":"https://e-info.org.tw/section/column"},
+{"title":"虎頭蜂的生態價值","text":"2026年5月專欄：虎頭蜂看起來可怕，其實在生態系裡有重要價值。","money":300,"src":"https://e-info.org.tw/section/column"},
+{"title":"黑熊翻冰箱","text":"2026年1月，阿里山首次發生台灣黑熊闖進工寮翻冰箱。人熊衝突要靠大家一起解決。","money":-500,"src":"https://e-info.org.tw/tag/%E5%8F%B0%E7%81%A3%E9%BB%91%E7%86%8A"},
+{"title":"步道上的黑熊","text":"2026年6月，台灣黑熊現蹤高屏尾寮山步道。登山客改道，前往「休息涼亭」。","moveTo":16,"src":"https://e-info.org.tw/tag/%E5%8F%B0%E7%81%A3%E9%BB%91%E7%86%8A"},
+{"title":"堤防便道石虎路殺","text":"11月，彰化和美交流道下方堤防便道又傳石虎路殺。附近橋梁施工中，請大家開車慢行。","money":-500,"src":"https://e-info.org.tw/taxonomy/term/16952"},
+{"title":"淺山保育靠大家","text":"台灣超過六成的保育類野生動物，住在國有林區之外的淺山、丘陵和農地。","all":-300,"src":"https://e-info.org.tw/taxonomy/term/16952"},
+{"title":"外來種減半目標","text":"各國在COP15承諾，2030年前把優先處理的外來入侵種減少至少50%。","money":500,"src":"https://www.e-info.org.tw/node/237561"},
+{"title":"斑腿樹蛙早期防治","text":"學者以外來種斑腿樹蛙為例，說明外來種要早發現、早處理。你出錢支持移除行動。","money":-300,"src":"https://e-info.org.tw/node/237569"},
+{"title":"1006種外來植物","text":"根據台灣物種名錄，台灣有1,006種外來植物，其中243種是外來入侵種。","money":-300,"src":"https://e-info.org.tw/node/237569"},
+{"title":"圍網保護雞舍","text":"研究追蹤16隻被捕捉後原地野放的石虎，重複侵擾雞舍的只有15%。","money":500,"src":"https://e-info.org.tw/node/234708"},
+{"title":"遊隼也要管制","text":"華盛頓公約大會的提案，涵蓋金腹白眉猴、遊隼等80多個物種，遏止野生動物寵物買賣。","money":300,"src":"https://e-info.org.tw/node/242815"},
+{"title":"健康一體","text":"2026年專欄：氣候變遷下的鼠患和病毒，讓「健康一體」成為關鍵。你出錢做環境清潔。","money":-300,"src":"https://e-info.org.tw/section/column"},
+{"title":"黑熊生態服務給付","text":"林保署從2022年推動台灣黑熊生態服務給付，鄒族獵人協會連續4年記錄到黑熊。","money":800,"src":"https://e-info.org.tw/node/243518"}],
+    event:[
+{"title":"黑猩猩外出","text":"2026年9月，兩隻黑猩猩離開活動場，園方立刻啟動緊急應變。","all":-300,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=15D167D9F1CFDF2B&sms=78D644F2755ACCAA&s=212C9B2DE50A57DC"},
+{"title":"馬來貘寶寶誕生","text":"2026年8月17日，馬來貘寶寶「Treepeva」（台語「嘴邊肉」）出生，遊客大增。","money":1000,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=BD065B2FA7782989&sms=72544237BBE4C5F6&s=845994A10EB47B4E"},
+{"title":"早產的乙寶","text":"2026年6月，紅毛猩猩「乙寶」早產，住進動物醫療中心。你分擔醫療費。","money":-1000,"src":"https://www.zoo.gov.taipei/News.aspx?n=0C91137A8B97AF0E&sms=F3B2EF982C0582B3"},
+{"title":"丹頂鶴寶寶","text":"2026年4月20日，動物園孵出丹頂鶴寶寶。","money":1000,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=C87D30B96460F5A3&sms=F3B2EF982C0582B3&s=345CF317CEB9C7B6"},
+{"title":"企鵝寶寶潮","text":"2026年7月，動物園人工孵化6隻黑腳企鵝寶寶。","money":600,"src":"https://www.cna.com.tw/tag/4314/"},
+{"title":"野兔成為保育大使","text":"2026年中秋，兩隻救傷後不能野放的臺灣野兔，住進臺灣動物區。","money":300,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=15D167D9F1CFDF2B&sms=78D644F2755ACCAA&s=212C9B2DE50A57DC"},
+{"title":"夜貓子之夜","text":"2026年暑假夜間開放，石虎打頭陣。","money":500,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=1944794F7B5011E5&sms=F3B2EF982C0582B3&s=345CF317CEB9C7B6"},
+{"title":"遷園40周年","text":"2026年是動物園搬到木柵滿40年，大家一起慶祝。","all":400,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=984CC6E0773125F5&sms=5D69554CB93131CF&s=E40989F35C25DA06"},
+{"title":"違規餵食","text":"你拿餅乾丟給動物，被保育員看到了。直接去服務台上保育課，不能經過開園領錢。","jail":1},
+{"title":"搭捷運","text":"前進到「捷運動物園站」。經過開園可以領錢。","moveTo":5},
+{"title":"保育員當保母","text":"2025年12月，弓角羚羊媽媽第一次生產不會育幼，保育員接手人工哺育寶寶。你分擔奶粉費。","money":-500,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=BD065B2FA7782989&s=7D3D87D6CF76CDF1"},
+{"title":"企業認養","text":"有企業從2017年起認養弓角羚羊，支持動物園的保育計畫。","money":1000,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=BD065B2FA7782989&s=7D3D87D6CF76CDF1"},
+{"title":"穿山甲雙喜","text":"2024年秋天，救傷後不能野放的穿山甲「穿莓」和「生多」，先後生下寶寶。","money":1500,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=BD065B2FA7782989&sms=72544237BBE4C5F6&s=4EB807FFD7E9D5F3"},
+{"title":"出門記得牽繩","text":"穿山甲「生多」曾被遊蕩犬咬傷，尾巴斷了三分之二。大家一起做牽繩宣導。","all":-300,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=BD065B2FA7782989&sms=72544237BBE4C5F6&s=4EB807FFD7E9D5F3"},
+{"title":"適得其所特展","text":"2025年1月，動物園推出遊蕩動物議題特展，說明遊蕩動物對生物多樣性的影響。","money":500,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=6994C1D3233D329A&sms=085A64D2DB4B0CC1&s=C1F3077BFB43B399"},
+{"title":"世界穿山甲日","text":"2025年2月15日，動物園舉辦「護甲行動」，有闖關遊戲和救傷醫療講座。","money":500,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=6994C1D3233D329A&sms=085A64D2DB4B0CC1&s=C1F3077BFB43B399"},
+{"title":"國際青蛙日","text":"2025年3月20日，動物園以臺北赤蛙為例，宣導濕地和水資源的重要。","money":400,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=6994C1D3233D329A&sms=085A64D2DB4B0CC1&s=C1F3077BFB43B399"},
+{"title":"救傷急診室","text":"動物園是臺灣北部最大的野生動物救傷基地，救傷中心就像醫院急診室。你分擔救傷醫療費。","money":-800,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=BD065B2FA7782989&sms=72544237BBE4C5F6&s=DC690439061E482D"},
+{"title":"乙寶出院","text":"2026年10月19日，早產的紅毛猩猩「乙寶」出院，住進育嬰房。","money":800,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=984CC6E0773125F5&sms=5D69554CB93131CF&s=E40989F35C25DA06"},
+{"title":"馬來虎暫時搬家","text":"2026年10月，因為展場施工，馬來虎「Shima」先搬到保育研究中心。你分擔施工費。","money":-500,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=1944794F7B5011E5&amp=&sms=F3B2EF982C0582B3&amp=&s=A52E7F08B8DB9FF2"},
+{"title":"栗喉蜂虎育幼","text":"2026年7月，栗喉蜂虎寶寶出生，保育員和親鳥接力育幼。","money":600,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=1944794F7B5011E5&sms=F3B2EF982C0582B3&s=345CF317CEB9C7B6"},
+{"title":"昆蟲館蛻變市集","text":"2026年10月，動物園遷園40周年，昆蟲館舉辦「蛻變」市集。","money":500,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=984CC6E0773125F5&sms=5D69554CB93131CF&s=E40989F35C25DA06"},
+{"title":"河馬浴場塗鴉","text":"2025年2月，西班牙塗鴉藝術家到動物園河馬浴場創作。","money":300,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=6994C1D3233D329A&sms=085A64D2DB4B0CC1&s=C1F3077BFB43B399"},
+{"title":"動物保母講古","text":"2026年夏天夜間開放，保育員在 Keeper’s Talk 分享皇蛾幼蟲的故事。","money":300,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=1944794F7B5011E5&sms=F3B2EF982C0582B3&s=345CF317CEB9C7B6"},
+{"title":"夜間開放20周年","text":"2026年是動物園夜間延長開放20周年，最終場以河馬談生物多樣性危機。","money":500,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=C87D30B96460F5A3&sms=F3B2EF982C0582B3&s=345CF317CEB9C7B6"},
+{"title":"馬來貘母女搬家","text":"2026年10月，馬來貘母女從保育研究中心搬到穿山甲館旁，有更大的水池。","money":500,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=1944794F7B5011E5&amp=&sms=F3B2EF982C0582B3&amp=&s=A52E7F08B8DB9FF2"},
+{"title":"跨國的馬來貘媽媽","text":"馬來貘Putri 2021年從新加坡動物園來臺，2026年當了媽媽。國際合作獎金入帳。","money":800,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=BD065B2FA7782989&sms=72544237BBE4C5F6&s=845994A10EB47B4E"},
+{"title":"小熊野放前健檢","text":"動物園協助黑熊救傷，為野放前的南安小熊做健康檢查。","money":1000,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=BD065B2FA7782989&sms=72544237BBE4C5F6&s=DC690439061E482D"},
+{"title":"四成回到野外","text":"動物園救傷的穿山甲，經過醫療和休養後，約四成健康地回到野外。","money":1000,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=F18B015186A5F770&sms=5B8197AA5783E7B9&s=8D25E59E3B742870"},
+{"title":"瀕危動物故事館","text":"動物園教育中心開設「瀕危動物故事館」，介紹石虎、穿山甲、臺北赤蛙等保育故事。","money":500,"src":"https://www.zoo.gov.taipei/News_Content.aspx?n=BD065B2FA7782989&sms=72544237BBE4C5F6&s=4110CD722E877729"}]
+  }
+};
+
+/* ================= 共用引擎 ================= */
+const TOKENS=['🐦','🐓','🐤','🐸','🐟','🐦‍⬛','🐥','🦋'],TSVG=['<svg class="av" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="23" r="15" fill="#1f5fbf"/><circle cx="20" cy="17" r="11" fill="#1a1a1a"/><circle cx="15.5" cy="16" r="3.2" fill="#f5d000"/><circle cx="24.5" cy="16" r="3.2" fill="#f5d000"/><circle cx="15.5" cy="16" r="1.5" fill="#111"/><circle cx="24.5" cy="16" r="1.5" fill="#111"/><path d="M17 21h6l-3 5z" fill="#e0322b"/></svg>','<svg class="av" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="21" r="15" fill="#2b3160"/><ellipse cx="14.5" cy="17" rx="4.5" ry="3.6" fill="#e2332b"/><ellipse cx="25.5" cy="17" rx="4.5" ry="3.6" fill="#e2332b"/><circle cx="14.5" cy="17" r="1.6" fill="#111"/><circle cx="25.5" cy="17" r="1.6" fill="#111"/><path d="M18 22h4l-2 4z" fill="#e8d9a8"/><circle cx="11" cy="25" r="2" fill="#ff9aa8" opacity=".7"/><circle cx="29" cy="25" r="2" fill="#ff9aa8" opacity=".7"/></svg>','<svg class="av" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="15" fill="#3aa547"/><circle cx="20" cy="17" r="11" fill="#2f7fd3"/><circle cx="20" cy="8.5" r="3" fill="#e2332b"/><ellipse cx="20" cy="27" rx="6" ry="3.5" fill="#f5d000"/><circle cx="15.5" cy="16" r="2" fill="#111"/><circle cx="24.5" cy="16" r="2" fill="#111"/><path d="M17 20h6l-3 4z" fill="#333"/></svg>','<svg class="av" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="25" rx="16" ry="11" fill="#5cb85c"/><circle cx="12" cy="14" r="6" fill="#5cb85c"/><circle cx="28" cy="14" r="6" fill="#5cb85c"/><circle cx="12" cy="14" r="4" fill="#f2c14e"/><circle cx="28" cy="14" r="4" fill="#f2c14e"/><ellipse cx="12" cy="14" rx="2.2" ry="1.2" fill="#111"/><ellipse cx="28" cy="14" rx="2.2" ry="1.2" fill="#111"/><path d="M13 27q7 5 14 0" stroke="#2d6b2d" stroke-width="1.6" fill="none"/><circle cx="9" cy="25" r="2" fill="#ff9aa8" opacity=".7"/><circle cx="31" cy="25" r="2" fill="#ff9aa8" opacity=".7"/></svg>','<svg class="av" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20q10-11 24-2l6-6v16l-6-6q-14 9-24-2z" fill="#d98c8c"/><ellipse cx="15" cy="20" rx="2" ry="3" fill="#6b3b3b" opacity=".6"/><ellipse cx="21" cy="20" rx="2" ry="3" fill="#6b3b3b" opacity=".6"/><circle cx="10" cy="18" r="2" fill="#fff"/><circle cx="10" cy="18" r="1" fill="#111"/><path d="M7 23q2 1 4 0" stroke="#7a3f3f" stroke-width="1" fill="none"/></svg>','<svg class="av" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="21" r="15" fill="#3b2a73"/><circle cx="15" cy="17" r="2.4" fill="#fff"/><circle cx="25" cy="17" r="2.4" fill="#fff"/><circle cx="15" cy="17" r="1.3" fill="#111"/><circle cx="25" cy="17" r="1.3" fill="#111"/><path d="M17 21h6l-3 5z" fill="#f5c400"/><circle cx="11" cy="11" r="1" fill="#9fb4ff"/><circle cx="29" cy="27" r="1" fill="#9fb4ff"/><circle cx="27" cy="9" r=".8" fill="#9fb4ff"/></svg>','<svg class="av" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l4 9h-8z" fill="#1a1a1a"/><circle cx="20" cy="22" r="14" fill="#f5d000"/><path d="M8 18h24v4H8z" fill="#1a1a1a"/><circle cx="15" cy="19.5" r="1.8" fill="#fff"/><circle cx="25" cy="19.5" r="1.8" fill="#fff"/><path d="M15 29h10l-5 6z" fill="#1a1a1a"/><path d="M18.5 24h3l-1.5 2.5z" fill="#555"/></svg>','<svg class="av" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 20Q8 2 3 12q-2 10 17 8z" fill="#1a1a1a"/><path d="M20 20Q32 2 37 12q2 10-17 8z" fill="#1a1a1a"/><path d="M20 21Q9 26 9 34q7 1 11-8z" fill="#1a1a1a"/><path d="M20 21Q31 26 31 34q-7 1-11-8z" fill="#1a1a1a"/><ellipse cx="11" cy="13" rx="4" ry="3" fill="#fff"/><ellipse cx="29" cy="13" rx="4" ry="3" fill="#fff"/><circle cx="12" cy="30" r="1.8" fill="#e2332b"/><circle cx="28" cy="30" r="1.8" fill="#e2332b"/><rect x="19" y="10" width="2" height="22" rx="1" fill="#5a4636"/></svg>'],TNAMES=['臺灣藍鵲','帝雉','五色鳥','莫氏樹蛙','櫻花鉤吻鮭','臺灣紫嘯鶇','黃山雀','寬尾鳳蝶'], COLORS=['#D2453B','#3B6FD2','#8E44AD','#E08A00'];
+const DEFN=['玩家一','玩家二','玩家三','玩家四'];
+const SP=ED.spaces, N=SP.length;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,60):ms));
+const $=s=>document.querySelector(s);
+const SAVE='quanfen-'+ED.id+'-v8';
+let S=null, busy=false, nP=2;
+const SPEEDS={slow:{step:480,roll:110,cpu:3500,pause:900},mid:{step:300,roll:80,cpu:2200,pause:600},fast:{step:150,roll:55,cpu:1100,pause:300}};
+let speed='slow';try{speed=localStorage.getItem('quanfen-speed')||'slow'}catch(e){}
+const SPD=()=>SPEEDS[speed]||SPEEDS.slow;
+document.getElementById('speedSel').value=speed;
+document.getElementById('speedSel').onchange=e=>{speed=e.target.value;try{localStorage.setItem('quanfen-speed',speed)}catch(err){}};
+let moving=-1;
+
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
+function load(){try{const v=localStorage.getItem(SAVE);return v?JSON.parse(v):null}catch(e){return null}}
+function clearSave(){try{localStorage.removeItem(SAVE)}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>Math.round(n).toLocaleString('zh-TW')+' 元';
+const cur=()=>S.players[S.cur];
+const isOwnable=sp=>['prop','station','util'].includes(sp.t);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- setup ---------- */
+function renderSetup(){
+  const c=$('#counts');c.innerHTML='';
+  for(let i=2;i<=4;i++){const b=document.createElement('button');b.textContent=i+'人';b.setAttribute('aria-pressed',i===nP);b.onclick=()=>{nP=i;renderSetup()};c.appendChild(b)}
+  const old=[...document.querySelectorAll('.prow')].map(r=>({n:r.querySelector('input').value,c:r.querySelector('select.who').value,t:+r.querySelector('select.tok').value}));
+  const rows=$('#prows');rows.innerHTML='';
+  for(let i=0;i<nP;i++){
+    const r=document.createElement('div');r.className='prow';
+    r.innerHTML=`<span class="pv"></span><select class="tok" aria-label="棋子">${TOKENS.map((t,k)=>`<option value="${k}">${t} ${TNAMES[k]}</option>`).join('')}</select>
+      <input aria-label="名字" maxlength="8" value="${esc(old[i]?old[i].n:DEFN[i])}">
+      <select class="who" aria-label="誰來玩"><option value="h">真人</option><option value="c">電腦</option></select>`;
+    rows.appendChild(r);
+    r.querySelector('select.who').value=old[i]?old[i].c:(i===0?'h':'c');
+    const ts=r.querySelector('select.tok');ts.value=old[i]?old[i].t:i;
+    const pv=()=>document.querySelectorAll('.prow').forEach(row=>{row.querySelector('.pv').innerHTML=TSVG[+row.querySelector('select.tok').value]});
+    ts.onchange=()=>{const all=[...document.querySelectorAll('select.tok')];const dup=all.find(x=>x!==ts&&x.value===ts.value);
+      if(dup){const used=all.map(x=>+x.value);dup.value=[...Array(TOKENS.length).keys()].find(k=>!used.includes(k))}pv()};
+    setTimeout(pv,0);
+  }
+  const s=load();$('#resumeBtn').classList.toggle('hidden',!(s&&!s.over));
+}
+$('#startBtn').onclick=async()=>{
+  await showStory();
+  const rows=[...document.querySelectorAll('.prow')];
+  const DF={easy:[1.5,5000,3],normal:[1,3000,2],hard:[0.7,0,0]}[$('#diff').value];
+  const players=rows.map((r,i)=>{const cpu=r.querySelector('select.who').value==='c';return {name:r.querySelector('input').value.trim()||DEFN[i],cpu,
+    token:TSVG[+r.querySelector('select.tok').value],color:COLORS[i],cash:cpu?ED.start:Math.round(ED.start*DF[0]),subAmt:cpu?0:DF[1],subLeft:cpu?0:DF[2],pos:0,jail:0,jailCards:0,dbl:0,out:false}});
+  const props={};SP.forEach((sp,i)=>{if(isOwnable(sp))props[i]={owner:-1,level:0,mort:false}});
+  S={diff:$('#diff').value,players,props,cur:0,round:1,maxRounds:+$('#rounds').value,phase:'roll',dice:[1,1],
+     decks:{news:shuffle(ED.decks.news.map((_,i)=>i)),event:shuffle(ED.decks.event.map((_,i)=>i))},log:[],over:false};
+  log('遊戲開始！每人有 '+money(ED.start)+'。');
+  showGame();
+};
+$('#resumeBtn').onclick=()=>{S=load();if(S)showGame()};
+$('#quitBtn').onclick=async()=>{
+  if(busy)return;
+  const v=await ask({title:'重新開始？',body:'<p>這一局的進度會清除。</p>',buttons:[{label:'重新開始',v:1,primary:1},{label:'繼續玩',v:0}]});
+  if(v){clearSave();S=null;$('#game').classList.add('hidden');$('#setup').classList.remove('hidden');renderSetup()}
+};
+
+/* ---------- board ---------- */
+function cellPos(i){ // 0 在右下角，逆時針
+  if(i<=8)return{r:9,c:9-i};
+  if(i<=16)return{r:9-(i-8),c:1};
+  if(i<=24)return{r:1,c:1+(i-16)};
+  return{r:1+(i-24),c:9};
+}
+function buildBoard(){
+  const b=$('#board');
+  b.querySelectorAll('.cell').forEach(e=>e.remove());
+  SP.forEach((sp,i)=>{
+    const el=document.createElement('button');el.className='cell'+([0,8,16,24].includes(i)?' corner':'');el.id='c'+i;
+    const p=cellPos(i);el.style.gridRow=p.r;el.style.gridColumn=p.c;
+    el.onclick=()=>cellInfo(i);
+    b.appendChild(el);
+  });
+}
+function renderCells(){
+  SP.forEach((sp,i)=>{
+    const el=$('#c'+i);const st=S.props[i];
+    let h='';
+    if(sp.t==='prop')h+=`<span class="band" style="background:${ED.groups[sp.g].color}">${st.owner>=0&&ownsGroup(st.owner,sp.g)?'<span class="set">整組✓</span>':''}</span>`;
+    h+=`<span class="em" aria-hidden="true">${sp.em}</span><span class="nm">${sp.name}</span>`;
+    if(isOwnable(sp)){
+      if(st.owner<0)h+=`<span class="pr">${money(sp.price)}</span>`;
+      else{
+        if(st.mort)h+=`<span class="pr">借展中</span>`;
+        else if(st.level>0)h+=`<span class="lv">${st.level===5?'🌄':'🌳'.repeat(st.level)}</span>`;
+        const o=S.players[st.owner];
+        h+=`<span class="own" style="background:${o.color}"></span><span class="ob" style="background:${o.color}" title="${esc(o.name)} 認養">${o.token}</span>`;
+      }
+    }else if(sp.t==='tax')h+=`<span class="pr">付${money(sp.amount)}</span>`;
+    else if(sp.t==='donate')h+=`<span class="pr">自由捐款</span>`;
+    const here=S.players.map((p,k)=>(!p.out&&p.pos===i)?`<span class="tkn${k===moving?' mv':''}" style="background:${p.color}" title="${esc(p.name)}">${p.token}</span>`:'').join('');
+    if(here)h+=`<span class="toks">${here}</span>`;
+    el.innerHTML=h;
+    el.classList.toggle('mort',!!(st&&st.mort));
+    const owned=st&&st.owner>=0;el.classList.toggle('owned',owned);
+    el.style.background=owned?`color-mix(in srgb, ${S.players[st.owner].color} 32%, var(--surface))`:'';
+    el.style.boxShadow=owned?`inset 0 0 0 3px ${S.players[st.owner].color}`:'';
+    el.classList.toggle('here',!S.over&&cur().pos===i);
+    el.setAttribute('aria-label',sp.name+(st&&st.owner>=0?'，主人 '+S.players[st.owner].name:''));
+  });
+}
+function netWorth(pi){
+  const p=S.players[pi];let w=p.cash;
+  Object.entries(S.props).forEach(([i,st])=>{if(st.owner===pi){const sp=SP[i];w+=st.mort?sp.price/2:sp.price;if(sp.t==='prop')w+=st.level*sp.up}});
+  return w;
+}
+function renderSide(){
+  $('#players').innerHTML=S.players.map((p,i)=>{
+    const n=Object.values(S.props).filter(st=>st.owner===i).length;
+    return `<div class="pl${i===S.cur&&!S.over?' now':''}${p.out?' out':''}"><div class="tk"><span class="tkn" style="background:${p.color};font-size:20px">${p.token}</span></div>
+      <div><div class="nm"><span class="sw" style="background:${p.color}"></span>${esc(p.name)}${p.cpu?'（電腦）':''}</div>
+      <div class="muted" style="font-size:13px">認養 ${n} 處｜保育總價值 ${money(netWorth(i))}${p.bonus?'｜觀賞費 +'+p.bonus+'%':''}${p.subLeft?'｜補助 '+p.subLeft+' 次':''}${p.jailCards?'｜免上課卡 '+p.jailCards:''}${p.jail?'｜上課中':''}</div></div>
+      <div class="chips">${Object.keys(S.props).map(Number).filter(j=>S.props[j].owner===i).map(j=>{const sp=SP[j],st=S.props[j];
+        const bc=sp.t==='prop'?ED.groups[sp.g].color:'var(--muted)';const lv=sp.t==='prop'&&st.level?(st.level===5?'🌄':'🌳'+st.level):'';
+        return `<span class="chip" style="border-color:${bc}" title="${sp.name}${lv}${st.mort?'（借展）':''}">${sp.em}</span>`}).join('')}</div></div>
+      <div class="cash">${money(p.cash)}</div></div>`}).join('');
+  $('#log').innerHTML=S.log.slice(-30).reverse().map(l=>`<li>${l}</li>`).join('');
+}
+function renderCenter(){
+  const p=cur();
+  $('#turnline').innerHTML=S.over?'遊戲結束':`${p.token} ${esc(p.name)} 的回合${p.cpu?'（電腦）':''}`;
+  $('#turnline').style.background=S.over?'var(--muted)':p.color;
+  $('#roundline').textContent=(S.maxRounds?`第 ${S.round} / ${S.maxRounds} 輪`:`第 ${S.round} 輪`)+(S.crisis?`｜🌍大滅絕警訊：費用 +${S.crisis}%`:'');
+  showDice(S.dice[0],S.dice[1]);
+  const human=!p.cpu&&!S.over;
+  $('#rollBtn').disabled=busy||!human||S.phase!=='roll';
+  $('#endBtn').disabled=busy||!human||S.phase!=='manage';
+  $('#rollBtn').textContent=p.jail?'處理上課':'擲骰子';
+}
+const STORY=`<p>木柵動物園的<b>臺灣動物區</b>，住著石虎、穿山甲、臺灣黑熊等 14 種臺灣原生動物。其中很多是從野外救傷回來的，傷得太重、不能再回到山林，才住進動物園。</p>
+<p>你和其他玩家，都是剛上任的<b>保育經營管理員</b>。你們要認養動物、一步步改善牠們的生活：從棲地改造、行為豐富化，到自然繁殖，最後讓牠們的後代<b>野放回到野外</b>。</p>
+<p>觀賞費是園區的收入，用來照顧動物；可是錢花光了，保育工作就會停下來。所以你要用心照顧動物，也要把經費管好。</p>
+<p>最後，誰的<b>園區保育總價值</b>最高、能讓保育工作走得最長久，誰就是「<b>保育經營管理大師</b>」。</p>
+<p class="muted">記得：動物園只是動物的第二個家。守住野外的森林、溪流和淺山，牠們才有真正的家。</p>`;
+const TIPS=['臺北市立動物園是臺灣北部最大的野生動物救傷基地，救傷中心就像醫院的急診室。','動物園救傷的穿山甲，經過醫療和休養後，約四成能健康地回到野外。','石虎是臺灣僅存的原生貓科動物。','一隻石虎的活動範圍大約 2～6 平方公里，道路把棲地切碎，路殺風險就變高。','台灣超過六成的保育類野生動物，住在國有林區之外的淺山、丘陵和農地。','傷太重不能野放的原生動物，會留在動物園成為「域外保育大使」，讓更多人認識牠們。','遊蕩犬會攻擊穿山甲等野生動物。出門牽繩、不餵遊蕩動物，就能保護牠們。','台灣有 1,006 種外來植物，其中 243 種是外來入侵種。','2026 年 11 月，阿里山睽違 31 年再次拍到石虎。','動物園在 1986 年從圓山搬到木柵，2026 年剛好滿 40 年。','動物園以臺北赤蛙為例，提醒大家濕地和乾淨的水有多重要。','自然保育與環境資訊基金會的目標，是用環境公益信託，永久守護台灣 3% 的自然棲地。'];
+function showStory(){return ask({tag:'圈粉動物園',title:'📖 遊戲故事',body:STORY,buttons:[{label:'開始保育工作！',primary:1}]})}
+$('#storyBtn').onclick=()=>showStory();
+function renderLinks(){const tb=$('#tipBox');if(tb)tb.textContent=TIPS[(S.tip||0)%TIPS.length];const L=ED.links,el=$('#linksCard');let h='';
+  if(L.feedback)h+=`<a class="btn" href="${L.feedback}" target="_blank" rel="noopener">💬 意見回饋</a>`;
+  if(L.donate)h+=`<a class="btn" href="${L.donate}" target="_blank" rel="noopener">🌱 捐款支持自然環資</a>`;
+  el.innerHTML=h;el.style.display=h?'flex':'none'}
+function render(){renderCells();renderSide();renderCenter();renderLinks();save()}
+function log(s){S.log.push(s);if(S.log.length>80)S.log.shift();$('#msg').textContent=s}
+
+/* ---------- dialog ---------- */
+function ask({tag,title,body,buttons,auto,color}){
+  return new Promise(res=>{
+    const d=$('#dlg');
+    $('#dlgIn').innerHTML=`<div class="dh"${color?` style="background:${color};color:#fff"`:''}>${tag?`<div class="tag">${tag}</div>`:''}<h2>${title}</h2></div><div class="db">${body||''}</div><div class="dbtns"></div>`;
+    const box=$('#dlgIn .dbtns');
+    buttons.forEach((b,i)=>{const e=document.createElement('button');e.className='btn'+(b.primary?' primary':'');e.textContent=b.label;e.disabled=!!b.disabled;
+      e.onclick=()=>{clearTimeout(t);d.close();res(b.v!==undefined?b.v:i)};box.appendChild(e)});
+    let t;
+    if(auto){const bar=document.createElement('div');bar.className='cpubar';box.appendChild(bar);
+      if(!reduce){bar.animate([{width:'0%'},{width:'100%'}],{duration:auto,fill:'forwards'})}
+      t=setTimeout(()=>{d.close();res(0)},auto)}
+    d.showModal();(box.querySelector('button:not(:disabled)')||box.querySelector('button')).focus();
+  });
+}
+$('#dlg').addEventListener('cancel',e=>e.preventDefault());
+async function notice(p,title,text,tag,long){
+  if(p.cpu){log(`${p.name}：${title}。`);render();
+    await ask({tag:`${p.token} ${esc(p.name)}（電腦）${tag?'｜'+tag:''}`,title,body:`<p>${text}</p>`,color:p.color,auto:SPD().cpu*(long?2.2:1),buttons:[{label:'下一步 ▶',primary:1}]});return}
+  await ask({tag,title,body:`<p>${text}</p>`,color:p.color,buttons:[{label:'好',primary:1}]});
+}
+
+/* ---------- dice ---------- */
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function showDice(a,b){[[$('#d1'),a],[$('#d2'),b]].forEach(([el,n])=>{if(!el.children.length)el.innerHTML='<i></i>'.repeat(9);[...el.children].forEach((x,i)=>x.classList.toggle('on',PIPS[n].includes(i)))})}
+async function rollDice(){
+  const d=[$('#d1'),$('#d2')];
+  if(!reduce){d.forEach(x=>x.classList.add('roll'));for(let i=0;i<8;i++){showDice(1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6));await sleep(SPD().roll)}d.forEach(x=>x.classList.remove('roll'))}
+  const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);S.dice=[a,b];showDice(a,b);return[a,b];
+}
+
+/* ---------- 規則 ---------- */
+function ownsGroup(pi,g){return SP.every((sp,i)=>sp.t!=='prop'||sp.g!==g||S.props[i].owner===pi)}
+function groupIdx(g){return SP.map((sp,i)=>sp.t==='prop'&&sp.g===g?i:-1).filter(i=>i>=0)}
+function fxDesc(c){
+  if(c.all)return `<br><b>每位玩家${c.all>0?'各領':'各付'} ${money(Math.abs(c.all))}</b>`;
+  if(c.group)return `<br><b>你每認養一隻${ED.groups[c.group].name}，領 ${money(c.per)}</b>`;
+  if(c.money)return `<br><b>${c.money>0?'領':'付'} ${money(Math.abs(c.money))}</b>`;
+  if(c.each)return `<br><b>其他玩家各付你 ${money(c.each)}</b>`;
+  return '';
+}
+function rent(i,diceSum){
+  const sp=SP[i],st=S.props[i];if(st.mort)return 0;
+  if(sp.t==='station'){const n=Object.entries(S.props).filter(([j,s])=>SP[j].t==='station'&&s.owner===st.owner).length;return Math.round(250*Math.pow(2,n-1)*(1+(S.crisis||0)/100)/10)*10}
+  const fac=n=>Object.entries(S.props).filter(([j,s])=>SP[j].t==='util'&&s.owner===st.owner).length;
+  if(sp.t==='util')return Math.round(diceSum*[0,40,100][fac()]*(1+(S.crisis||0)/100)/10)*10;
+  const bonus=(1+(S.players[st.owner].bonus||0)/100)*(1+(S.crisis||0)/100);const r10=x=>Math.round(x*bonus/10)*10;
+  if(st.level===0){const k=groupIdx(sp.g).filter(j=>S.props[j].owner===st.owner).length;return r10(sp.rent[0]*(k>=2?k:1))}
+  return r10(sp.rent[st.level]);
+}
+function canUpgrade(pi,i){
+  const sp=SP[i],st=S.props[i];
+  return sp.t==='prop'&&st.owner===pi&&st.level<5&&!st.mort&&S.players[pi].cash>=sp.up;
+}
+function canMortgage(pi,i){
+  const sp=SP[i],st=S.props[i];if(st.owner!==pi||st.mort)return false;
+  if(sp.t==='prop')return st.level===0;
+  return true;
+}
+const unmortCost=i=>Math.ceil(SP[i].price/2*1.1);
+
+async function moveSteps(p,n){
+  moving=S.players.indexOf(p);
+  for(let k=0;k<n;k++){p.pos=(p.pos+1)%N;if(p.pos===0){p.cash+=ED.go;log(`${p.name} 經過開園，領門票收入 ${money(ED.go)}。`)}renderCells();renderSide();await sleep(SPD().step)}
+  moving=-1;renderCells();
+}
+async function moveTo(p,idx){let n=(idx-p.pos+N)%N;if(n===0)n=N;await moveSteps(p,n)}
+function sendJail(p){p.pos=ED.jailPos;p.jail=1;p.dbl=0;log(`${p.name} 被送到服務台上保育課。`);render()}
+
+async function offerSub(p){
+  if(p.cpu||!p.subLeft)return;
+  const v=await ask({tag:'保育基金',title:'申請保育經營補助？',color:'#2E7D4F',body:`<p>你的保育計畫寫得好，可以申請補助 ${money(p.subAmt)}，度過難關！（還能申請 ${p.subLeft} 次）</p>`,
+    buttons:[{label:`申請 ${money(p.subAmt)}`,v:1,primary:1},{label:'先不用',v:0}]});
+  if(v){p.cash+=p.subAmt;p.subLeft--;log(`${p.name} 申請到保育經營補助 ${money(p.subAmt)}。`);render()}
+}
+async function pay(p,amt,to){
+  if(amt<=0)return true;
+  if(p.cash<amt)await offerSub(p);
+  if(p.cash<amt)await raise(p,amt);
+  if(p.cash<amt){await bankrupt(p,to);return false}
+  p.cash-=amt;if(to>=0)S.players[to].cash+=amt;render();return true;
+}
+async function raise(p,amt){
+  const pi=S.players.indexOf(p);const done=[];
+  while(p.cash<amt){
+    const ups=Object.keys(S.props).map(Number).filter(i=>S.props[i].owner===pi&&S.props[i].level>0).sort((a,b)=>S.props[b].level-S.props[a].level);
+    if(!ups.length)break;const i=ups[0];S.props[i].level--;p.cash+=SP[i].up/2;done.push(`賣掉${SP[i].name}一級升級 +${money(SP[i].up/2)}`);
+  }
+  while(p.cash<amt){
+    const ms=Object.keys(S.props).map(Number).filter(i=>canMortgage(pi,i)).sort((a,b)=>SP[a].price-SP[b].price);
+    if(!ms.length)break;const i=ms[0];S.props[i].mort=true;p.cash+=SP[i].price/2;done.push(`${SP[i].name}借展 +${money(SP[i].price/2)}`);
+  }
+  if(done.length){log(`${p.name} 錢不夠，自動籌錢：${done.join('、')}。`);render();await notice(p,'錢不夠，自動籌錢',done.join('；')+'。')}
+}
+async function bankrupt(p,to){
+  const pi=S.players.indexOf(p);
+  if(to>=0)S.players[to].cash+=p.cash;
+  Object.values(S.props).forEach(st=>{if(st.owner===pi){if(to>=0){st.owner=to;st.level=0}else{st.owner=-1;st.level=0;st.mort=false}}});
+  p.cash=0;p.out=true;p.jail=0;
+  log(`${p.name} 付不出錢，退出遊戲。`);render();
+  await notice(p,'退出遊戲',to>=0?`你的動物都交給 ${S.players[to].name} 照顧了。`:'你的動物都交回動物園了。');
+}
+
+async function landOwnable(p,diceSum){
+  const i=p.pos,sp=SP[i],st=S.props[i],pi=S.players.indexOf(p);
+  if(st.owner<0){
+    let buy;
+    if(p.cpu)buy=p.cash-sp.price>=2000;
+    else{
+      const can=p.cash>=sp.price;
+      buy=await ask({tag:sp.t==='prop'?ED.groups[sp.g].name:'設施',title:`認養「${sp.name}」？`,
+        body:`<p>價格 ${money(sp.price)}，你現在有 ${money(p.cash)}。</p>${infoTable(i)}${can?'':'<p class="muted">錢不夠，不能認養。</p>'}`,
+        buttons:[{label:`認養（${money(sp.price)}）`,v:true,primary:1,disabled:!can},{label:'不要',v:false}]});
+    }
+    if(buy&&p.cash>=sp.price){p.cash-=sp.price;st.owner=pi;log(`${p.name} 認養了「${sp.name}」，付 ${money(sp.price)}。`);
+      if(p.cpu){render();await notice(p,`認養「${sp.name}」`,`付了 ${money(sp.price)}，${sp.name}現在是 ${esc(p.name)} 的了。`)}}
+    else log(`${p.name} 沒有認養「${sp.name}」。`);
+    render();return;
+  }
+  if(st.owner===pi){
+    if(p.cpu){
+      if(canUpgrade(pi,i)&&p.cash-sp.up>=3000){p.cash-=sp.up;st.level++;log(`${p.name} 幫「${sp.name}」升級：${ED.levels[st.level]}。`);render();
+        await notice(p,`升級「${sp.name}」`,`升到「${ED.levels[st.level]}」，觀賞費變成 ${money(rent(i,diceSum))}。`)}
+      return}
+    const curRent=rent(i,diceSum);
+    let tip,btns=[];
+    if(sp.t!=='prop')tip='這是你的設施，別人停在這裡要付費給你。';
+    else if(st.level===5)tip='已經是最高等級 🌄 野放復育成功。';
+    else if(st.mort)tip='這隻正在借展，先接回來才能收費和升級。';
+    else if(p.cash<sp.up)tip=`升一級要 ${money(sp.up)}，你的錢不夠。`;
+    else tip=`可以升一級到「${ED.levels[st.level+1]}」，花 ${money(sp.up)}，觀賞費變成 ${money(sp.rent[st.level+1])}。`;
+    if(sp.t==='prop'&&st.level===0&&!ownsGroup(pi,sp.g)){const mate=groupIdx(sp.g).filter(j=>j!==i).map(j=>`「${SP[j].name}」`).join('');tip+=`<br>再認養同組的${mate}，同組認養越多隻，未升級時的觀賞費倍數越高。`}
+    if(sp.t==='prop'&&canUpgrade(pi,i))btns.push({label:`升級（${money(sp.up)}）`,v:'up',primary:1});
+    btns.push({label:btns.length?'先不要':'好',v:'x',primary:!btns.length});
+    const v=await ask({tag:'你的動物',title:`回到你認養的「${sp.name}」`,
+      body:`<p>${sp.t==='prop'?'目前：'+ED.levels[st.level]+'，':''}別人停在這裡付 ${money(curRent)}${sp.t==='util'?'（以這次點數計）':''}。</p><p>${tip}</p><p class="muted">每次走到自己的動物，可以升一級。</p>`,buttons:btns});
+    if(v==='up'&&canUpgrade(pi,i)){p.cash-=sp.up;st.level++;log(`${p.name} 幫「${sp.name}」升級：${ED.levels[st.level]}。`)}
+    render();return;
+  }
+  if(S.players[st.owner].out)return;
+  if(st.mort){log(`「${sp.name}」借展中，${p.name} 不用付費。`);render();return}
+  const r=rent(i,diceSum),owner=S.players[st.owner];
+  const what=sp.t==='prop'?'觀賞費':(sp.t==='station'?'交通費':'服務費');
+  await notice(p,`付${what}`,`「${sp.name}」是 ${owner.name} 認養的，要付${what} ${money(r)}。`);
+  if(await pay(p,r,st.owner))log(`${p.name} 付給 ${owner.name} ${what} ${money(r)}。`);
+}
+async function drawCard(p,deck,diceSum){
+  const order=S.decks[deck];const ci=order.shift();order.push(ci);
+  const c=ED.decks[deck][ci];const tag=deck==='news'?'保育新聞':'園區事件';
+  await notice(p,c.title,c.text+fxDesc(c)+(c.src?`<br><a href="${c.src}" target="_blank" rel="noopener">看新聞原文</a>`:''),tag,true);
+  log(`${p.name} 抽到「${c.title}」。`);
+  if(c.all){for(const q of S.players){if(q.out)continue;if(c.all>0)q.cash+=c.all;else await pay(q,-c.all,-1)}render()}
+  else if(c.group){const pi=S.players.indexOf(p);const k=groupIdx(c.group).filter(j=>S.props[j].owner===pi).length;p.cash+=k*c.per;log(`${p.name} 有 ${k} 隻${ED.groups[c.group].name}，領 ${money(k*c.per)}。`);render()}
+  else if(c.money>0){p.cash+=c.money;render()}
+  else if(c.money<0)await pay(p,-c.money,-1);
+  else if(c.moveTo!==undefined){await moveTo(p,c.moveTo);await land(p,diceSum)}
+  else if(c.back){p.pos=(p.pos-c.back+N)%N;render();await land(p,diceSum)}
+  else if(c.jail)sendJail(p);
+  else if(c.jailCard){p.jailCards++;render()}
+  else if(c.each){for(const q of S.players){if(q!==p&&!q.out)await pay(q,c.each,S.players.indexOf(p))}}
+  else if(c.repair){const pi=S.players.indexOf(p);const cost=Object.values(S.props).reduce((a,st)=>a+(st.owner===pi?(st.level===5?c.repairTop:st.level*c.repair):0),0);
+    if(cost)await pay(p,cost,-1);else log(`${p.name} 還沒有升級，不用付錢。`)}
+}
+async function land(p,diceSum){
+  const sp=SP[p.pos];render();
+  if(isOwnable(sp))return landOwnable(p,diceSum);
+  if(sp.t==='card')return drawCard(p,sp.deck,diceSum);
+  if(sp.t==='tax'){await notice(p,sp.name,`要付 ${money(sp.amount)}。`);if(await pay(p,sp.amount,-1))log(`${p.name} 付了${sp.name} ${money(sp.amount)}。`);return}
+  if(sp.t==='gojail'){await notice(p,sp.name,sp.desc);sendJail(p);return}
+  if(sp.t==='donate'){
+    const cap=30,cur=p.bonus||0,can=p.cash>=sp.amount&&cur<cap;let give;
+    if(p.cpu)give=can&&p.cash>=6000;
+    else give=await ask({tag:'自由捐款',title:`${sp.em} ${sp.name}`,color:'#2E7D4F',
+      body:`<p>${sp.story}</p><p>要不要捐 ${money(sp.amount)}？捐了以後，你所有動物的觀賞費永久 <b>+${sp.pct}%</b>；保育是大家的事，其他玩家也 <b>+${sp.opct}%</b>（目前 +${cur}%，最多 +${cap}%）。</p><p class="muted">不想捐也完全沒關係。</p>`,
+      buttons:[{label:`捐 ${money(sp.amount)}`,v:true,primary:1,disabled:!can},{label:'這次先不要',v:false}]});
+    if(give&&can){p.cash-=sp.amount;p.bonus=Math.min(cap,cur+sp.pct);S.players.forEach(q=>{if(q!==p&&!q.out)q.bonus=Math.min(cap,(q.bonus||0)+sp.opct)});log(`${p.name} 捐款給${sp.name} ${money(sp.amount)}，觀賞費加成變成 +${p.bonus}%。`);render();
+      if(p.cpu)await notice(p,`捐款給${sp.name}`,`捐了 ${money(sp.amount)}，所有動物的觀賞費加成變成 +${p.bonus}%。`);
+      else await ask({title:'謝謝你的支持！',color:'#2E7D4F',body:`<p>你所有動物的觀賞費加成變成 <b>+${p.bonus}%</b>。</p>`,buttons:[{label:'好',primary:1}]})}
+    else log(`${p.name} 這次沒有捐款給${sp.name}。`);
+    return}
+}
+
+async function normalRoll(p){
+  const[a,b]=await rollDice();const dbl=a===b;
+  log(`${p.name} 擲出 ${a} + ${b} = ${a+b}${dbl?'（雙數）':''}。`);renderSide();await sleep(SPD().pause);
+  if(dbl){p.dbl++;if(p.dbl>=3){await notice(p,'連續三次雙數','動作太急了！去服務台上保育課。');sendJail(p);S.phase='manage';return}}else p.dbl=0;
+  await moveSteps(p,a+b);await land(p,a+b);
+  if(p.out||p.jail){S.phase='manage';return}
+  S.phase=dbl?'roll':'manage';
+  if(dbl)log(`${p.name} 擲出雙數，可以再擲一次。`);
+}
+const QUIZ=[{"q": "2026年全國首起石虎路殺發生在哪裡？", "o": ["彰化縣", "苗栗縣", "南投縣"], "a": 0}, {"q": "一隻石虎的活動範圍大約多大？", "o": ["0.1平方公里", "2～6平方公里", "100平方公里"], "a": 1}, {"q": "學者估計石虎在路殺與雞舍衝突下，100年內滅絕機率約多少？", "o": ["約10%", "約50%", "約95%"], "a": 2}, {"q": "2026年11月，阿里山睽違幾年再次發現石虎？", "o": ["3年", "31年", "100年"], "a": 1}, {"q": "石虎主要住在哪裡？", "o": ["高山森林", "淺山丘陵、農林交錯區", "海邊沙灘"], "a": 1}, {"q": "是非：臺灣超過六成的保育類野生動物住在國有林區之外。", "o": ["是", "否"], "a": 0}, {"q": "2026年8月，南投哪裡的焚化爐預定地拍到石虎？", "o": ["名間鄉", "埔里鎮", "竹山鎮"], "a": 0}, {"q": "三度侵擾部落的黑熊「阿里曼」，被捕捉後送到哪裡？", "o": ["臺北市立動物園", "壽山動物園", "新竹動物園"], "a": 0}, {"q": "花蓮小黑熊「Ciang」照養半年後怎麼了？", "o": ["重返山林", "送到國外", "留在動物園"], "a": 0}, {"q": "阿里山黑熊監測，林保署和哪一族的獵人協會合作？", "o": ["鄒族", "阿美族", "泰雅族"], "a": 0}, {"q": "臺灣動物區的兩隻臺灣野兔，為什麼留在動物園？", "o": ["救傷後評估不能野放", "從國外買來", "動物園出生"], "a": 0}, {"q": "不能野放、由動物園收容的原生動物，扮演什麼角色？", "o": ["域外保育大使", "表演明星", "寵物"], "a": 0}, {"q": "2026年9月，哪種動物離開了非洲動物區的活動場？", "o": ["黑猩猩", "長頸鹿", "河馬"], "a": 0}, {"q": "2026年8月出生的馬來貘寶寶叫什麼？", "o": ["Treepeva（嘴邊肉）", "圓仔", "乙寶"], "a": 0}, {"q": "是非：馬來貘寶寶出生兩週，體重已超過出生時的兩倍。", "o": ["是", "否"], "a": 0}, {"q": "紅毛猩猩「乙寶」為什麼住進動物醫療中心？", "o": ["早產", "受傷", "走失"], "a": 0}, {"q": "2026年4月20日，動物園孵出哪種鳥的寶寶？", "o": ["丹頂鶴", "黑面琵鷺", "臺灣藍鵲"], "a": 0}, {"q": "丹頂鶴寶寶小時候夾雜什麼顏色的羽毛，長大才變黑白？", "o": ["咖啡色", "粉紅色", "藍色"], "a": 0}, {"q": "為提高黑腳企鵝雛鳥育成率，動物園用了什麼方法？", "o": ["人工孵化", "放回大海", "換食物"], "a": 0}, {"q": "2026年暑假「夜貓子」主題，打頭陣的是哪種動物？", "o": ["石虎", "雲豹", "家貓"], "a": 0}, {"q": "是非：石虎是臺灣僅存的原生貓科動物。", "o": ["是", "否"], "a": 0}, {"q": "2025年在穿山甲館首次自然繁殖成功的「夏日精靈」是？", "o": ["栗喉蜂虎", "鸚鵡", "企鵝"], "a": 0}, {"q": "是非：2026年是臺北市立動物園搬到木柵滿40年。", "o": ["是", "否"], "a": 0}, {"q": "2026年1月，哪個國家為保護瀕危物種延後開發稀土礦區？", "o": ["挪威", "美國", "澳洲"], "a": 0}, {"q": "2026年1月，紐約州擴大禁用什麼？", "o": ["保麗龍和旅館小塑膠瓶", "腳踏車", "紙袋"], "a": 0}, {"q": "南投名間焚化爐預定地，也是哪些保育類龜的潛在分布範圍？", "o": ["食蛇龜、柴棺龜", "綠蠵龜、玳瑁", "巴西龜"], "a": 0}, {"q": "各國在COP15承諾，2030年前把優先處理的外來入侵種減少多少？", "o": ["至少50%", "10%", "全部清除"], "a": 0}, {"q": "動物園救傷的穿山甲，經醫療休養後約幾成健康回到野外？", "o": ["4成", "1成", "9成"], "a": 0}, {"q": "馬來貘媽媽Putri是從哪裡來臺的？", "o": ["新加坡動物園", "日本", "美國"], "a": 0}, {"q": "林保署的台灣黑熊生態服務給付計畫從哪一年開始？", "o": ["2022年", "2012年", "2002年"], "a": 0}];
+async function jailTurn(p){
+  let ch;
+  if(p.cpu)ch=p.jailCards?'card':(p.cash>=5000?'pay':'roll');
+  else ch=await ask({tag:'服務台',title:'你正在上保育課',body:`<p>第 ${p.jail} 次機會。答對保育題就能離開；第三次還沒答對，要付 ${money(ED.jailFine)} 離開。</p>`,
+    buttons:[{label:'答一題保育題（答對就離開）',v:'roll',primary:1},{label:`付 ${money(ED.jailFine)} 離開`,v:'pay',disabled:p.cash<ED.jailFine},{label:'用免上課卡',v:'card',disabled:!p.jailCards}]});
+  if(ch==='card'){p.jailCards--;p.jail=0;log(`${p.name} 用了免上課卡。`);return normalRoll(p)}
+  if(ch==='pay'){if(!await pay(p,ED.jailFine,-1)){S.phase='manage';return}p.jail=0;log(`${p.name} 付 ${money(ED.jailFine)} 離開服務台。`);return normalRoll(p)}
+  const q=QUIZ[Math.floor(Math.random()*QUIZ.length)];let ok;
+  if(p.cpu){ok=Math.random()<0.5;await notice(p,'保育課答題',`${q.q}<br>${ok?'答對了！':'答錯了。'}正確答案：${q.o[q.a]}`)}
+  else{const v=await ask({tag:'保育課',title:'保育題',color:p.color,body:`<p>${q.q}</p>`,buttons:q.o.map((o,k)=>({label:o,v:k}))});ok=v===q.a;
+    await ask({title:ok?'答對了！可以離開':'答錯了',color:p.color,body:`<p>正確答案：${q.o[q.a]}</p>`,buttons:[{label:'好',primary:1}]})}
+  if(ok){p.jail=0;log(`${p.name} 答對保育題，離開服務台。`);return normalRoll(p)}
+  p.jail++;
+  if(p.jail>3){log(`${p.name} 第三次沒答對，付 ${money(ED.jailFine)} 離開。`);if(!await pay(p,ED.jailFine,-1)){S.phase='manage';return}p.jail=0;return normalRoll(p)}
+  log(`${p.name} 答錯了，繼續上課。`);S.phase='manage';
+}
+async function doRoll(){const p=cur();if(p.jail)await jailTurn(p);else await normalRoll(p)}
+
+function activeIdx(){return S.players.map((p,i)=>p.out?-1:i).filter(i=>i>=0)}
+async function endTurn(){
+  const act=activeIdx();
+  if(act.length<=1)return finish();
+  let i=S.cur;do{i=(i+1)%S.players.length}while(S.players[i].out);
+  if(i<=S.cur)S.round++;
+  if(S.maxRounds&&S.round>S.maxRounds){S.round=S.maxRounds;return finish()}
+  if(!S.maxRounds&&S.round===ED.crisisRound&&!S.crisis){S.crisis=ED.crisisPct[S.diff||'normal'];render();
+    await ask({tag:'全球大事件',title:'🌍 第六次生物大滅絕警訊',color:'#7a1f1f',
+      body:`<p>科學家預告，人類正經歷地球生物史上第六次大滅絕，近一半的動植物可能消失。動物的處境更艱難，保育工作更重要，成本也大增。</p><p><b>從現在起，所有觀賞費、交通費、服務費增加 ${S.crisis}%。</b></p><p><a href="https://e-info.org.tw/node/38336" target="_blank" rel="noopener">看新聞原文（環境資訊中心）</a></p>`,
+      buttons:[{label:'了解',primary:1}]})}
+  S.cur=i;S.phase='roll';cur().dbl=0;S.tip=(S.tip||0)+1;log(`輪到 ${cur().name}。`);render();
+  if(!cur().cpu&&S.players.filter(q=>!q.cpu&&!q.out).length>1){const q=cur();busy=true;render();
+    await ask({title:`輪到 ${q.token} ${esc(q.name)}`,body:'<p>準備好就擲骰子！</p>',color:q.color,auto:SPD().cpu,buttons:[{label:'開始',primary:1}]});busy=false;render()}
+  if(cur().cpu)await cpuTurn();
+}
+async function cpuTurn(){
+  busy=true;render();await sleep(SPD().pause);
+  const p=cur();
+  while(!S.over&&S.phase==='roll'&&!p.out){await doRoll();render();await sleep(SPD().pause)}
+  if(!p.out)await cpuManage(p);
+  busy=false;render();await sleep(SPD().pause/2);
+  if(!S.over)await endTurn();
+}
+async function cpuManage(p){
+  const pi=S.players.indexOf(p);
+  Object.keys(S.props).map(Number).forEach(i=>{const st=S.props[i];if(st.owner===pi&&st.mort&&p.cash-unmortCost(i)>=3000){p.cash-=unmortCost(i);st.mort=false;log(`${p.name} 把「${SP[i].name}」接回來。`)}});
+  let go=false;
+  while(go){go=false;
+    const c=Object.keys(S.props).map(Number).filter(i=>canUpgrade(pi,i)&&p.cash-SP[i].up>=3000).sort((a,b)=>S.props[a].level-S.props[b].level);
+    if(c.length){const i=c[0];p.cash-=SP[i].up;S.props[i].level++;log(`${p.name} 幫「${SP[i].name}」升級：${ED.levels[S.props[i].level]}。`);go=true;
+      render();await notice(p,`升級「${SP[i].name}」`,`升到「${ED.levels[S.props[i].level]}」，觀賞費變成 ${money(SP[i].rent[S.props[i].level])}。`)}
+  }
+  render();
+}
+
+/* ---------- 格子資訊、升級、借展 ---------- */
+function infoTable(i){
+  const sp=SP[i],st=S.props[i];
+  if(sp.t==='station')return `<table>${[1,2,3,4].map(n=>`<tr><td>擁有 ${n} 站</td><td>${money(250*Math.pow(2,n-1))}</td></tr>`).join('')}</table>`;
+  if(sp.t==='util')return `<p>${sp.desc||''}</p><table>${[1,2].map(n=>`<tr><td>擁有 ${n} 處設施</td><td>骰子點數 × ${[0,40,100][n]} 元</td></tr>`).join('')}</table>`;
+  const gn=groupIdx(sp.g).length;
+  const rows=[['只有這一隻',sp.rent[0]]].concat(Array.from({length:gn-1},(_,k)=>[`同組認養 ${k+2} 隻（×${k+2}）`,sp.rent[0]*(k+2)])).concat(ED.levels.slice(1).map((l,k)=>[l,sp.rent[k+1]]));
+  const own=st&&st.owner>=0?groupIdx(sp.g).filter(j=>S.props[j].owner===st.owner).length:0;const curRow=st&&st.owner>=0?(st.level>0?gn-1+st.level:own-1):-1;
+  return `<table>${rows.map((r,k)=>`<tr class="${k===curRow?'cur':''}"><td>${r[0]}</td><td>觀賞費 ${money(r[1])}</td></tr>`).join('')}</table><p class="muted">每升一級花 ${money(sp.up)}</p>`;
+}
+async function cellInfo(i){
+  if(busy||!S||S.over)return;
+  const sp=SP[i],st=S.props[i];
+  if(!isOwnable(sp)){await ask({title:sp.name,body:`<p>${sp.story?sp.story+' 停在這裡可以自由捐款，所有動物觀賞費 +'+sp.pct+'%。':''}${sp.desc||(sp.t==='card'?'停在這裡要抽一張卡。':sp.t==='tax'?'停在這裡要付 '+money(sp.amount)+'。':'')}</p>`,buttons:[{label:'關閉',primary:1}]});return}
+  const p=cur(),pi=S.cur,mine=st.owner===pi&&!p.cpu;
+  let status=st.owner<0?'還沒有人認養':`主人：${esc(S.players[st.owner].name)}${st.mort?'（借展中）':''}`;
+  if(sp.t==='prop'&&st.owner>=0)status+=`<br>目前：${ED.levels[st.level]}`;
+  const btns=[];
+  if(mine){
+    if(!st.mort)btns.push({label:`借展給別的動物園（拿回 ${money(sp.price/2)}，期間不收費）`,v:'mort',disabled:!canMortgage(pi,i)});
+    else btns.push({label:`接回來（付 ${money(unmortCost(i))}）`,v:'unmort',disabled:p.cash<unmortCost(i)});
+  }
+  btns.push({label:'關閉',v:'x'});
+  const tag=sp.t==='prop'?ED.groups[sp.g].name:'設施';
+  const v=await ask({tag,title:`${sp.em} ${sp.name}`,body:`<p>${status}</p>${infoTable(i)}${mine&&sp.t==='prop'?'<p class="muted">升級要走到這一格時才能做，一次升一級。</p>':''}`,buttons:btns});
+  if(v==='up'&&canUpgrade(pi,i)){p.cash-=sp.up;st.level++;log(`${p.name} 幫「${sp.name}」升級：${ED.levels[st.level]}。`)}
+  if(v==='mort'&&canMortgage(pi,i)){st.mort=true;p.cash+=sp.price/2;log(`${p.name} 把「${sp.name}」借展出去，拿回 ${money(sp.price/2)}。`)}
+  if(v==='unmort'&&p.cash>=unmortCost(i)){p.cash-=unmortCost(i);st.mort=false;log(`${p.name} 把「${sp.name}」接回來。`)}
+  render();
+}
+
+/* ---------- 按鈕 ---------- */
+$('#rollBtn').onclick=async()=>{if(busy||S.phase!=='roll'||cur().cpu)return;busy=true;render();if(cur().cash<2000)await offerSub(cur());await doRoll();
+  if(S.phase==='manage'&&!S.over){log(`${cur().name} 的回合結束。`);render();await sleep(SPD().pause*1.5);busy=false;await endTurn();return}
+  busy=false;render()};
+$('#endBtn').onclick=async()=>{if(busy||S.phase!=='manage'||cur().cpu)return;await endTurn()};
+
+function showGame(){
+  $('#setup').classList.add('hidden');$('#over').classList.add('hidden');$('#game').classList.remove('hidden');
+  buildBoard();busy=false;render();
+  if(S.over)return finish();
+  if(cur().cpu)cpuTurn();
+}
+function finish(){
+  S.over=true;save();
+  const rank=S.players.map((p,i)=>({p,i,w:p.out?-1:netWorth(i)})).sort((a,b)=>b.w-a.w);
+  $('#game').classList.add('hidden');
+  const el=$('#over');
+  el.innerHTML=`<div class="logo">保育經營管理大師誕生！</div><p class="muted">保育要能長久，經營和財務都要平衡。園區保育總價值＝現金＋認養動物價值＋升級投入（借展中的動物算一半）。</p>`+
+    rank.map((r,k)=>{const n=Object.values(S.props).filter(st=>st.owner===r.i).length;
+      return `<div class="res"><div class="disp" style="font-size:22px">第 ${k+1} 名　${r.p.token} ${esc(r.p.name)}</div>
+      ${r.p.out?'<p>中途退出</p>':`<div class="big">園區保育總價值 ${money(r.w)}</div><p>現金 ${money(r.p.cash)}｜認養 ${n} 處</p>`}</div>`}).join('')+
+    `<p style="margin-top:18px">遊戲結束了，真實世界的保育工作還在繼續。想支持野生動物的家，歡迎一起來。</p><div class="actions"><button class="btn primary" id="againBtn">再玩一次</button>${ED.links.feedback?`<a class="btn" href="${ED.links.feedback}" target="_blank" rel="noopener">💬 告訴我們你的心得</a>`:''}${ED.links.donate?`<a class="btn" href="${ED.links.donate}" target="_blank" rel="noopener">🌱 捐款支持自然環資</a>`:''}</div>`;
+  el.classList.remove('hidden');
+  $('#againBtn').onclick=()=>{clearSave();S=null;el.classList.add('hidden');$('#setup').classList.remove('hidden');renderSetup()};
+}
+renderSetup();
+</script>
+</body>
+</html>
