@@ -128,12 +128,14 @@ dialog::backdrop{background:rgba(8,20,14,.55)}
 .res{border-top:2px solid var(--line);padding:14px 0}
 .res .big{font-size:26px;font-weight:700;color:var(--brand)}
 
+.sbtn{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:2px 6px;font-size:16px;line-height:1.4;cursor:pointer}
 /* ===== 手機版（寬度 600px 以下自動切換）===== */
 @media (max-width:600px){
 body{font-size:15px}
 .top,.layout,.setup{max-width:480px}
 .top{height:auto;padding:6px 8px 0;flex-wrap:wrap;gap:6px}
 .top>span.muted{display:none}
+.top label{display:none}
 .layout{grid-template-columns:1fr;padding:6px;gap:8px}
 .side{max-height:none}
 .board{aspect-ratio:1/1;width:100%;gap:2px;padding:2px}
@@ -187,7 +189,7 @@ dialog{width:94vw}
 </section>
 
 <div id="game" class="hidden">
-  <header class="top"><span class="disp" style="font-size:22px;color:var(--brand)">圈粉動物園</span><span class="muted">木柵．臺灣動物區版</span><span class="sp"></span><label class="muted" for="speedSel">速度</label><select id="speedSel"><option value="slow">慢</option><option value="mid">中</option><option value="fast">快</option></select><button class="btn" id="quitBtn" style="padding:5px 12px;font-size:14px">重新開始</button></header>
+  <header class="top"><span class="disp" style="font-size:22px;color:var(--brand)">圈粉動物園</span><span class="muted">木柵．臺灣動物區版</span><span class="sp"></span><button class="sbtn" id="sfxBtn" aria-label="音效開關">🔊</button><button class="sbtn" id="bgmBtn" aria-label="背景音樂開關">🎵</button><select id="volSel" aria-label="音量"><option value="low">音量小</option><option value="mid">音量中</option><option value="high">音量大</option></select><label class="muted" for="speedSel">速度</label><select id="speedSel"><option value="slow">慢速</option><option value="mid">中速</option><option value="fast">快速</option></select><button class="btn" id="quitBtn" style="padding:5px 12px;font-size:14px">重新開始</button></header>
   <div class="layout">
     <div class="board" id="board">
       <div class="center">
@@ -543,7 +545,7 @@ const unmortCost=i=>Math.ceil(SP[i].price/2*1.1);
 
 async function moveSteps(p,n){
   moving=S.players.indexOf(p);
-  for(let k=0;k<n;k++){p.pos=(p.pos+1)%N;if(p.pos===0){p.cash+=ED.go;log(`${p.name} 經過開園，領門票收入 ${money(ED.go)}。`)}renderCells();renderSide();await sleep(SPD().step)}
+  for(let k=0;k<n;k++){p.pos=(p.pos+1)%N;if(p.pos===0){p.cash+=ED.go;log(`${p.name} 經過開園，領門票收入 ${money(ED.go)}。`)}renderCells();renderSide();SND.sfx('step');await sleep(SPD().step)}
   moving=-1;renderCells();
 }
 async function moveTo(p,idx){let n=(idx-p.pos+N)%N;if(n===0)n=N;await moveSteps(p,n)}
@@ -783,6 +785,87 @@ function finish(){
   $('#againBtn').onclick=()=>{clearSave();S=null;el.classList.add('hidden');$('#setup').classList.remove('hidden');renderSetup()};
 }
 renderSetup();
+/* ===== 音效與背景音樂：全部用 Web Audio 即時合成，不用任何音檔，沒有版權問題 ===== */
+const SND=(()=>{
+  let ctx=null,master,sfxBus,bgmBus,noiseBuf,bgmTimers=[],bgmNodes=[],lastAt=0;
+  const st={sfx:true,bgm:false,vol:'mid'};
+  try{Object.assign(st,JSON.parse(localStorage.getItem('quanfen-sound')||'{}'))}catch(e){}
+  const VOL={low:.18,mid:.4,high:.75};
+  const saveSt=()=>{try{localStorage.setItem('quanfen-sound',JSON.stringify(st))}catch(e){}};
+  function init(){
+    if(ctx){if(ctx.state==='suspended')ctx.resume();return true}
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+    ctx=new AC();master=ctx.createGain();master.gain.value=VOL[st.vol];master.connect(ctx.destination);
+    sfxBus=ctx.createGain();sfxBus.connect(master);bgmBus=ctx.createGain();bgmBus.gain.value=.55;bgmBus.connect(master);
+    noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noiseBuf.getChannelData(0);let b=0;
+    for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b=(b+.02*w)/1.02;d[i]=b*3.5}
+    return true;
+  }
+  function tone(f,t0,dur,{type='sine',g=.3,f2=null,bus=sfxBus,a=.005}={}){
+    const o=ctx.createOscillator(),v=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);
+    if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+    v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g,t0+a);v.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(v);v.connect(bus);o.start(t0);o.stop(t0+dur+.02);
+  }
+  function noise(t0,dur,{g=.3,f=2000,q=1,type='bandpass',bus=sfxBus}={}){
+    const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),v=ctx.createGain();s.buffer=noiseBuf;
+    fl.type=type;fl.frequency.value=f;fl.Q.value=q;v.gain.setValueAtTime(g,t0);v.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    s.connect(fl);fl.connect(v);v.connect(bus);s.start(t0,Math.random());s.stop(t0+dur+.02);
+  }
+  const FX={
+    dice(t){for(let i=0;i<6;i++)noise(t+i*.055,.04,{g:.35,f:1800+Math.random()*1500,q:3})},
+    step(t){tone(880,t,.05,{type:'triangle',g:.12})},
+    coin(t){tone(988,t,.08,{type:'square',g:.08});tone(1319,t+.07,.18,{type:'square',g:.08})},
+    pay(t){tone(523,t,.12,{type:'triangle',g:.2});tone(392,t+.1,.2,{type:'triangle',g:.2})},
+    adopt(t){[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.07,.25,{g:.18}))},
+    upgrade(t){[392,523,659,784,1047].forEach((f,i)=>tone(f,t+i*.06,.22,{type:'triangle',g:.18}))},
+    card(t){noise(t,.25,{g:.25,f:900,q:.7,type:'highpass'});tone(660,t+.18,.2,{g:.12})},
+    jail(t){tone(196,t,.35,{type:'sawtooth',g:.12});tone(147,t+.3,.4,{type:'sawtooth',g:.12})},
+    right(t){tone(784,t,.12,{g:.2});tone(1175,t+.1,.3,{g:.2})},
+    wrong(t){tone(220,t,.3,{type:'square',g:.1,f2:160})},
+    turn(t){tone(1047,t,.25,{g:.1})},
+    win(t){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,t+i*.13,.35,{type:'triangle',g:.2}))}
+  };
+  function sfx(n){if(!st.sfx||!init()||!FX[n])return;lastAt=performance.now();FX[n](ctx.currentTime+.01)}
+  /* 背景：微風溪流＋蟲鳴＋鳥叫＋蛙鳴 */
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  function loop(fn,min,max){const go=()=>{if(!st.bgm)return;fn();bgmTimers.push(setTimeout(go,rnd(min,max)))};bgmTimers.push(setTimeout(go,rnd(300,min)))}
+  function bird(){const t=ctx.currentTime;const n=Math.floor(rnd(2,6)),base=rnd(2200,3600);
+    for(let i=0;i<n;i++)tone(base*rnd(.9,1.15),t+i*rnd(.1,.16),.09,{g:.06,f2:base*rnd(1.2,1.5),bus:bgmBus,a:.01})}
+  function cricket(){const t=ctx.currentTime;for(let i=0;i<Math.floor(rnd(6,14));i++)tone(4400,t+i*.045,.03,{g:.02,bus:bgmBus})}
+  function frog(){const t=ctx.currentTime,f=rnd(260,360);for(let k=0;k<Math.floor(rnd(1,3));k++)for(let i=0;i<5;i++)tone(f,t+k*.45+i*.035,.03,{type:'square',g:.025,bus:bgmBus})}
+  function startBgm(){if(!init())return;stopBgm(true);
+    const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),v=ctx.createGain(),lfo=ctx.createOscillator(),lg=ctx.createGain();
+    s.buffer=noiseBuf;s.loop=true;fl.type='lowpass';fl.frequency.value=700;v.gain.value=.06;lfo.frequency.value=.07;lg.gain.value=.03;
+    lfo.connect(lg);lg.connect(v.gain);s.connect(fl);fl.connect(v);v.connect(bgmBus);s.start();lfo.start();bgmNodes=[s,lfo];
+    loop(bird,2500,7000);loop(cricket,1500,4000);loop(frog,7000,15000);}
+  function stopBgm(){bgmTimers.forEach(clearTimeout);bgmTimers=[];bgmNodes.forEach(n=>{try{n.stop()}catch(e){}});bgmNodes=[]}
+  function ui(){const a=document.getElementById('sfxBtn'),b=document.getElementById('bgmBtn'),c=document.getElementById('volSel');
+    if(a){a.textContent=st.sfx?'🔊':'🔇';a.setAttribute('aria-pressed',st.sfx);a.title=st.sfx?'音效：開':'音效：關'}
+    if(b){b.style.opacity=st.bgm?1:.45;b.setAttribute('aria-pressed',st.bgm);b.title=st.bgm?'背景音樂：開':'背景音樂：關'}
+    if(c)c.value=st.vol}
+  return{sfx,ui,since:()=>performance.now()-lastAt,
+    toggleSfx(){st.sfx=!st.sfx;saveSt();ui();if(st.sfx)sfx('turn')},
+    toggleBgm(){st.bgm=!st.bgm;saveSt();ui();st.bgm?startBgm():stopBgm()},
+    setVol(v){st.vol=v;saveSt();if(ctx)master.gain.setTargetAtTime(VOL[v],ctx.currentTime,.05);sfx('turn')},
+    unlock(){if(init()&&st.bgm&&!bgmNodes.length)startBgm()}};
+})();
+document.getElementById('sfxBtn').onclick=()=>SND.toggleSfx();
+document.getElementById('bgmBtn').onclick=()=>SND.toggleBgm();
+document.getElementById('volSel').onchange=e=>SND.setVol(e.target.value);
+addEventListener('pointerdown',()=>SND.unlock(),{once:true});
+SND.ui();
+rollDice=(f=>async(...a)=>{SND.sfx('dice');return f(...a)})(rollDice);
+drawCard=(f=>async(...a)=>{SND.sfx('card');return f(...a)})(drawCard);
+finish=(f=>(...a)=>{SND.sfx('win');return f(...a)})(finish);
+log=(f=>s=>{f(s);if(/認養了/.test(s))SND.sfx('adopt');else if(/升級/.test(s))SND.sfx('upgrade');else if(/送到服務台|直接去服務台/.test(s))SND.sfx('jail');
+  else if(/答對/.test(s))SND.sfx('right');else if(/答錯|沒答對/.test(s))SND.sfx('wrong');else if(/^輪到/.test(s))SND.sfx('turn')})(log);
+let lastCash=null;
+render=(f=>()=>{f();if(!S)return;const c=S.players.map(p=>p.cash);
+  if(lastCash&&lastCash.length===c.length&&SND.since()>250){const me=c[S.cur]-lastCash[S.cur],any=c.some((v,i)=>v!==lastCash[i]);
+    if(me>0)SND.sfx('coin');else if(me<0)SND.sfx('pay');else if(any)SND.sfx('coin')}
+  lastCash=c})(render);
+
 addEventListener('resize',()=>{try{if(S&&!S.over)renderCells()}catch(e){}});
 </script>
 </body>
