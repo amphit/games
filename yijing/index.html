@@ -64,6 +64,7 @@ footer{background:var(--rub);color:#b4b4af;padding:28px 0;font-size:14px}footer 
 [hidden]{display:none!important}
 @media(max-width:640px){nav a{padding:12px 8px}.hero .w{grid-template-columns:auto minmax(0,1fr);gap:20px}.hero h1{font-size:58px}.hero .hx{display:none}.hero .q{font-size:18px}.cast{grid-template-columns:minmax(0,1fr) 92px;gap:16px;padding:16px}.coin{width:50px;height:50px}.ang p:not(.s),.sum p{font-size:17px}.sum{padding:18px}.grid{grid-template-columns:repeat(4,1fr)}.trio{padding:22px 10px;gap:8px}.gh .n{font-size:44px}h2{font-size:26px}}
 @media(prefers-reduced-motion:no-preference){.coins.go .coin{animation:t .45s}@keyframes t{0%{transform:rotateX(0)}100%{transform:rotateX(720deg)}}}
+#warn:not([hidden]){position:fixed;left:16px;right:16px;bottom:16px;z-index:9;max-width:640px;margin:0 auto;padding:14px 18px;background:var(--ink);color:var(--bg);border-radius:6px}#warn a{color:inherit}#cpm:empty{display:none}
 </style>
 </head>
 <body>
@@ -73,7 +74,7 @@ footer{background:var(--rub);color:#b4b4af;padding:28px 0;font-size:14px}footer 
 <p class="q">君子居則觀其象而玩其辭，動則觀其變而玩其占。</p>
 <p>卦不替你決定。它先用白話告訴你現在是什麼處境、往哪裡走，再換幾個角度讓你看自己的事。</p><p class="s">引文出自《周易‧繫辭上》</p></div><div class="hx" id="heroHx" aria-hidden="true"></div></div></div>
 <div class="w">
-<section><h2>先想清楚，你在面對什麼</h2><p class="s">可以不寫。寫下的字只留在這個瀏覽器，除非你自己選擇投稿。</p>
+<section><h2>先想清楚，你在面對什麼</h2><p class="s">可以不寫。寫下的字不存檔，也不會傳給這個網站。關掉網頁就沒了，想留下來，起卦後可以寄給自己。</p>
 <textarea id="q" aria-label="你正在面對的事" placeholder="例如：要不要接下這個新的職務"></textarea></section>
 <section><h2>起卦</h2>
 <div class="tabs"><button id="tCoin" aria-pressed="true">銅錢六擲</button><button id="tMei" aria-pressed="false">梅花易數</button></div>
@@ -83,8 +84,8 @@ footer{background:var(--rub);color:#b4b4af;padding:28px 0;font-size:14px}footer 
 <details><summary>我用自己的銅錢擲</summary><p class="s" style="font-family:inherit">每次數「背」（沒有年號文字的那面）有幾枚，從第一次（最下面一爻）填起。</p><div class="two" id="own"></div><div class="row"><button class="b" id="ownGo">用這六次成卦</button></div></details></div>
 <div id="pMei" hidden><p>把你遇到的時間、聲音、東西或文字換成數字，除八取卦、除六取動爻。每一步都會列出算式。</p>
 <div class="pick" id="mk"></div><div id="mf"></div></div></section>
-<div id="out" tabindex="-1"></div>
-<section id="hs" hidden><h2>這台裝置上的紀錄</h2><p class="s">只存在這個瀏覽器，換裝置或清除瀏覽資料就會不見。寫了故事的都留著，沒寫的只留最近二十筆。過一陣子回來，把「後來怎麼了」補上。</p><div id="hl"></div><div class="row"><button class="b" id="hc">全部刪除</button></div></section>
+<p id="warn" role="alert" hidden>你寫的故事還沒有寄出、複製或下載，再起一卦就會不見。要留下來，請到「<a href="#cast" id="warnGo">把這一卦帶走</a>」。不留的話，再按一次就繼續。</p><div id="out" tabindex="-1"></div>
+<section id="hs" hidden><h2>以前留在這台裝置上的紀錄</h2><p class="s">現在不再存檔，這些是以前留下的，只在這台裝置的這個瀏覽器裡。點開一筆，可以寄給自己、複製或下載。打開後改的字不會存回來。不需要了就刪除。</p><div id="hl"></div><div class="row"><button class="b" id="hc">全部刪除</button></div></section>
 </div></main>
 <main id="index" hidden><div class="w"><section><h2>六十四卦</h2><p class="s">依通行本卦序。點進去看全文、註解與校勘。</p><input id="f" type="search" aria-label="搜尋卦名或原文" placeholder="搜尋卦名或原文，例如：潛龍、大川"><p class="s" id="fc" aria-live="polite"></p><div class="grid" id="grid"></div></section></div></main>
 <main id="gua" hidden><div class="w" id="gd"></div></main>
@@ -107,7 +108,7 @@ footer{background:var(--rub);color:#b4b4af;padding:28px 0;font-size:14px}footer 
 <p>算法拿書中十個古例驗過，結果全部相符，包括觀梅占（革變咸）、牡丹占（姤變鼎）、鄰夜扣門借物占（姤變巽）。</p>
 <p><b>現代改編</b>有兩處：影片時間碼，比照「尺寸占」以分代尺、以秒代寸；兩個數字用來放赫茲、分貝等量測值。它們沿用古法的除法，取數的方式是新訂的，古書沒有。</p></section>
 <section><h2>白話與提問</h2><p>結論、四個角度的說明、逐句白話和提問，都由 AI 依原文、參照《周易本義》撰寫，未經專家校訂。原文有多種解法時，以《本義》為先；《本義》自己說「未詳」的地方也照實寫。大過卦九五在這個電子本裡沒有對到註解，白話只依原文。</p></section>
-<section><h2>你寫的東西去哪裡</h2><p>留在你的瀏覽器裡。這個網頁沒有後台，不收集你輸入的內容。只有你自己選擇投稿、親手送出，內容才會離開。紀錄可以隨時刪除。</p></section></div></main>
+<section><h2>你寫的東西去哪裡</h2><p>哪裡都不留。這個網頁沒有後台，不存檔，也不收集你輸入的內容，別人看不到你寫了什麼。關掉網頁，內容就沒了。</p><p>想留下來，可以寄給自己、複製或下載。「寄給自己」是打開你自己的郵件程式，由你按送出，email 和內容都不經過這個網站。</p><p>以前的版本會把紀錄存在你的瀏覽器裡。現在不再存新的；舊紀錄如果還在，會列在起卦頁最下面，可以打開帶走，也可以刪除。</p></section></div></main>
 <footer><div class="w"><p>原文出自公有領域古籍的數位版本，逐卦附出處。白話與提問由 AI 參照朱熹《周易本義》撰寫，尚未經專家校訂，請以原文為準。</p><p>這裡不提供醫療、法律或投資建議。遇到緊急或重大的事，請找可以信任的人和專業的人談。</p></div></footer>
 <script>
 {
@@ -231,7 +232,7 @@ const guaH=o=>`<p class="jing">${E(o.gua)}</p>${bai(o.b)}<p><span class="tag">�
 const src=o=>`<p class="s">原文出處：<a href="${o.src}" target="_blank" rel="noopener">漢籍資料庫 Kanripo《周易》${o.name}卦</a>。可再對照<a href="${o.wiki}" target="_blank" rel="noopener">維基文庫</a>。</p>`;
 // ── 故事。投稿頁準備好之後，把網址填進 SUBMIT，投稿按鈕才會出現。
 const SUBMIT='';
-const SF=[['q','當時問什麼','你面對的是什麼事'],['read','你怎麼理解這一卦','哪一句打中你？當時心情怎麼樣？'],['did','你做了什麼，沒做什麼',''],['later','後來怎麼了','可以以後再補'],['back','回頭看，這一卦跟你說了什麼','']];
+const SF=[['q','當時問什麼','你面對的是什麼事'],['read','你怎麼理解這一卦','哪一句打中你？當時心情怎麼樣？'],['did','你做了什麼，沒做什麼',''],['later','後來怎麼了','可以以後在自己留的那一份補上'],['back','回頭看，這一卦跟你說了什麼','']];
 let ST=null,SE=false;const loadS=()=>fetch('stories.json').then(x=>{if(!x.ok)throw 0;return x.json()}).then(a=>{if(!Array.isArray(a))throw 0;ST=a.filter(x=>D[x.gua-1])}).catch(()=>{ST=[];SE=true}).then(()=>{sl();sg()});
 const story=x=>{const o=D[x.gua-1],z=D[x.bian-1];return`<article class="yao"><h3><a href="#gua-${o.n}">${full(o)}</a>${z?`，變${full(z)}`:''}</h3>${SF.map(([k,l])=>x[k]?`<p><b>${l}</b><br>${E(x[k]).replace(/\n/g,'<br>')}</p>`:'').join('')}<p class="s">${E(x.by||'匿名')}${x.date?'，'+E(x.date):''}</p></article>`};
 const none=t=>`<p class="s">${SE?'故事檔現在讀不到，請稍後再試。':t}</p>`;
@@ -239,7 +240,7 @@ const sl=()=>{$('sl').innerHTML=!ST?'<p class="s">讀取中</p>':ST.length?ST.ma
 const sg=()=>{const e=$('gs');if(!e)return;const a=ST&&ST.filter(x=>x.gua===+e.dataset.n);e.innerHTML=!a?'<p class="s">讀取中</p>':a.length?a.map(story).join(''):none('這一卦還沒有公開的故事。')};
 // ── 結果
 let cur=null;
-const show=(r,save=true)=>{cur=r;const o=by[r.bits],z=by[r.zhi],mv=r.moving,rd=Core.reading(r.bits,mv),pick=x=>x.side==='ben'?o:z;
+const show=r=>{cur=r;const o=by[r.bits],z=by[r.zhi],mv=r.moving,rd=Core.reading(r.bits,mv),pick=x=>x.side==='ben'?o:z;
  const why=['六爻都不變，讀本卦卦辭。','一爻變，讀本卦這一爻的爻辭。','兩爻變，讀本卦這兩爻，以上面那爻為主。','三爻變，本卦與變卦的卦辭一起看，本卦為主。','四爻變，讀變卦裡沒變的兩爻，以下面那爻為主。','五爻變，讀變卦裡唯一沒變的那爻。',o.yong?'六爻全變，乾坤兩卦讀用九、用六。':'六爻全變，讀變卦卦辭。'][mv.length];
  const f=x=>{const g=pick(x);if(x.idx==='gua')return`<p class="jing">${E(g.gua)}</p>${bai(g.b)}`;const y=x.idx==='yong'?g.yong:g.yao[x.idx];return`<p class="jing">${E(y.t)}</p>${bai(y.b)}`};
  const nm=x=>`${x.side==='ben'?'本卦':'變卦'}${pick(x).name}‧${x.idx==='gua'?'卦辭':x.idx==='yong'?pick(x).yong.a:pick(x).yao[x.idx].a}`;
@@ -260,7 +261,7 @@ const show=(r,save=true)=>{cur=r;const o=by[r.bits],z=by[r.zhi],mv=r.moving,rd=C
  const asks=[o.q,'這件事裡，哪些是你已經知道的，哪些是你猜的？',mv.length?`如果事情走到「${z.name}」：${z.q}`:'六爻都沒有動。這個處境裡，有什麼是可以先不動的？','哪一部分是你能決定的，哪一部分不是？','如果不急著做決定，明天能做的一件小事是什麼？'];
  r.asks=asks;r.rd=rd.map(x=>{const g=pick(x);return[nm(x),x.idx==='gua'?g.gua:x.idx==='yong'?g.yong.t:g.yao[x.idx].t]});
  $('out').innerHTML=`<section><h2>${full(o)}${k?`，變${full(z)}`:''}</h2>${r.q?`<p>你問的是：${E(r.q)}</p>`:''}
- <div class="sum">${lean(le)}${S.map(x=>`<p>${E(x)}</p>`).join('')}<small>白話由 AI 撰寫，說的是卦的意思，不是預言。網頁讀不懂你的問題，請自己對照。<br>健康、法律、安全的事，請以專業人員說的為準，不要用卦來決定。</small></div>
+ <div class="sum">${lean(le)}${S.map(x=>`<p>${E(x)}</p>`).join('')}<small>這個網頁不存檔，想留下來，請到最下面「把這一卦帶走」。<br>白話由 AI 撰寫，說的是卦的意思，不是預言。網頁讀不懂你的問題，請自己對照。<br>健康、法律、安全的事，請以專業人員說的為準，不要用卦來決定。</small></div>
  <div class="trio"><div>${hx(r.bits,mv,'md')}<div class="n">${o.name}</div><div class="s">本卦：現在</div></div><div class="ar">${k?mv.map(i=>o.yao[i].a).join('、')+'<br>動':'不變'}</div><div>${k?hx(r.zhi,[],'md')+`<div class="n">${z.name}</div><div class="s">變卦：往哪裡走</div>`:'<div class="s">沒有變卦</div>'}</div></div></section>
  <section><h2>換${ANG.length===4?'四':'三'}個角度看</h2>${angH}<p class="s">拿這幾卦代表過程、反面和別人，是一種讀法，不是經文的規定。</p></section>
  <section><h2>想看古文再打開</h2>
@@ -269,19 +270,47 @@ const show=(r,save=true)=>{cur=r;const o=by[r.bits],z=by[r.zhi],mv=r.moving,rd=C
  <details class="old"><summary>這一卦怎麼算出來的</summary><div class="s">${r.how.map(x=>`<div>${E(x)}</div>`).join('')}</div></details>
  <details class="old"><summary>本卦「${o.name}」全文與註解</summary><div>${guaH(o)}${o.yao.map((y,i)=>yaoH(o,i,mv.includes(i))).join('')}${o.yong?yaoH(o,'yong',k===6):''}${src(o)}${k?`<p><a class="b" href="#gua-${z.n}">看變卦「${z.name}」全文</a></p>`:''}</div></details></section>
  <section><h2>留給自己的問題</h2><ol class="ask">${asks.map(a=>`<li>${E(a)}</li>`).join('')}</ol></section>
- <section><h2>把它寫成一個故事</h2><p>重點是你怎麼理解這一卦。邊寫邊存在這個瀏覽器，「後來怎麼了」可以過幾天、過幾年再回來補。</p>${SF.map(([k,l,h])=>`<label style="margin:0 0 14px">${l}<textarea id="s_${k}" placeholder="${h}"></textarea></label>`).join('')}<div class="row"><button class="b p" id="cp">複製這個故事</button>${SUBMIT?`<a class="b" href="${E(SUBMIT)}" target="_blank" rel="noopener">投稿到網站</a>`:''}<button class="b" id="again">再起一卦</button><span class="s" id="cpm" aria-live="polite">${r.at&&!save?'這是 '+E(r.at)+' 的紀錄':''}</span></div><p class="s">${SUBMIT?'投稿前先複製，再貼到投稿頁。只有你自己送出，內容才會離開這個瀏覽器。':''}要給別人看的故事，請拿掉姓名、公司、地點，以及能讓人認出別人的細節。</p></section>`;
- r.st=r.st||{};SF.forEach(([k])=>{const e=$('s_'+k);e.value=k==='q'?r.q||'':r.st[k]||'';e.oninput=()=>{if(k==='q')r.q=e.value;else r.st[k]=e.value;put(r);hist()}});
- $('again').onclick=()=>{reset();$('out').innerHTML='';$('q').scrollIntoView({block:'center'})};
- $('cp').onclick=()=>{const t=[`【觀變】起到哪一卦：${full(o)}${mv.length?`，${mv.map(i=>o.yao[i].a).join('、')}動，變${full(z)}`:'，六爻不變'}`,'起卦時間：'+r.at,...r.sum,'\n原文',...r.rd.map(x=>x[0]+'：'+x[1]),...SF.map(([k,l])=>{const x=k==='q'?r.q:r.st[k];return x?`\n${l}\n${x}`:''}),'\n這一卦怎麼來的：'+r.how.join('；')].filter(Boolean).join('\n');
-  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('cpm').textContent='已複製。',()=>$('cpm').textContent='這個瀏覽器不讓網頁複製，請手動選取。')};
- if(save){r.id=Date.now();put(r);hist()}
+ <section><h2>把它寫成一個故事</h2><p>重點是你怎麼理解這一卦。寫好之後，在下面寄給自己或下載。「後來怎麼了」可以過幾天、過幾年，在自己留的那一份補上。</p>${SF.map(([k,l,h])=>`<label style="margin:0 0 14px">${l}<textarea id="s_${k}" placeholder="${h}"></textarea></label>`).join('')}<p class="s">${SUBMIT?'投稿前先複製全文，再貼到投稿頁。只有你自己送出，內容才會離開這個瀏覽器。':''}要給別人看的故事，請拿掉姓名、公司、地點，以及能讓人認出別人的細節。</p></section>
+ <section id="take"><h2>把這一卦帶走</h2><p>這個網頁不存檔。關掉、重新整理或再起一卦，內容就沒了。想留下來，先寄給自己、複製或下載。</p>
+ <label style="max-width:460px">你的 email<input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="name@example.com"></label>
+ <div class="row"><button class="b p" id="ml">寄給自己</button><button class="b" id="cp">複製全文</button><button class="b" id="dl">下載文字檔</button>${SUBMIT?`<a class="b" href="${E(SUBMIT)}" target="_blank" rel="noopener">投稿到網站</a>`:''}</div>
+ <p id="cpm" role="status"></p><textarea id="ft" hidden readonly aria-label="全文" style="min-height:220px"></textarea>
+ <p class="s">「寄給自己」會打開你自己的郵件程式，由你按送出。email 和內容都不會傳給這個網站。</p>
+ <div class="row"><button class="b" id="again">再起一卦</button></div></section>`;
+ r.st=r.st||{};dirty=false;SF.forEach(([k])=>{const e=$('s_'+k);e.value=k==='q'?r.q||'':r.st[k]||'';e.oninput=()=>{if(k==='q')r.q=e.value;else r.st[k]=e.value;dirty=SF.some(([x])=>$('s_'+x).value.trim());warned=0;$('warn').hidden=true}});
+ $('again').onclick=()=>{if(!leave())return;cur=null;reset();$('out').innerHTML='';$('q').scrollIntoView({block:'center'})};
+ const title=full(o)+(k?`，變${full(z)}`:'');
+ const text=()=>[`【觀變】起到哪一卦：${full(o)}${k?`，${mv.map(i=>o.yao[i].a).join('、')}動，變${full(z)}`:'，六爻不變'}`,'起卦時間：'+r.at,...r.sum,'\n原文',...r.rd.map(x=>x[0]+'：'+x[1]),'\n留給自己的問題',...r.asks,...SF.map(([k,l])=>{const x=(k==='q'?r.q:r.st[k])||'';return x.trim()?`\n${l}\n${x.trim()}`:k==='later'?`\n${l}\n（以後在這裡補上）`:''}),'\n這一卦怎麼來的：'+r.how.join('；'),'\n網頁：'+URL0,'白話由 AI 撰寫，說的是卦的意思，不是預言。'].filter(Boolean).join('\n');
+ const brief=()=>[title,`${le.l}（${le.s}）`,o.v.now,...SF.map(([k,l])=>{const x=((k==='q'?r.q:r.st[k])||'').trim();return x&&`${l}：${x}`}),URL0].filter(Boolean);
+ const msg=(t,box)=>{if(!dirty)$('warn').hidden=true;$('cpm').textContent=t;$('ft').hidden=!box;if(box){$('ft').value=text()}};
+ $('cp').onclick=async()=>{const ok=await copy(text());if(ok)dirty=false;msg(ok?'已複製全文。':'這個瀏覽器不讓網頁複製。請在下面的框裡全選，自己複製。',!ok)};
+ $('dl').onclick=()=>{save(`觀變_${title.replace('，','_')}_${day()}.txt`,text());dirty=false;msg('已開始下載文字檔。沒有看到檔案的話，請用「複製全文」。')};
+ $('em').onkeydown=e=>{if(e.key==='Enter')$('ml').click()};
+ $('ml').onclick=async()=>{const to=$('em').value.trim();if(!mailOk(to)){msg('請填一個完整的 email，例如 name@example.com。一次只能寄給一個人。');$('em').focus();return}
+  const all=text(),whole=mailto(to,'觀變：'+title,all),ok=await copy(all);let u=whole;
+  if(whole.length>MAX)u=fit(to,'觀變：'+title,ok?'（全文已複製，請在這裡按「貼上」）':'（全文請回網頁下載文字檔，或手動複製）',brief());
+  if(ok||u===whole)dirty=false;const a=document.createElement('a');a.href=u;document.body.append(a);a.click();a.remove();
+  msg((u===whole?'信裡已放好全文，請在郵件程式按送出。':ok?'信裡只放得下重點。全文已經幫你複製好，在信裡按「貼上」，再按送出。':'信裡只放得下重點。全文沒有複製成功，請從下面的框裡自己複製。')+'如果沒有跳出郵件程式：打開你平常用的信箱，寫一封信給自己，貼上全文；或是下載文字檔。從臉書裡打開這一頁的話，請先改用一般瀏覽器開啟。',!ok)};
  $('out').focus({preventScroll:true});$('out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-// ── 紀錄
+// ── 帶走：寄給自己、複製、下載。網頁不存、不傳任何內容
+let dirty=false;const URL0='https://amphit.github.io/games/yijing/',MAX=1900; // 有些瀏覽器和郵件程式超過約 2000 字元的連結會打不開或截斷；中文一個字編碼後佔 9 個字元
+let warned=0;const leave=()=>{if(!dirty||warned){dirty=false;warned=0;$('warn').hidden=true;return true}warned=1;$('warn').hidden=false;return false};
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+const day=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+const mailOk=s=>s.length<255&&/^[A-Za-z0-9.!#$&'*+\/=^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(s);
+const enc=s=>encodeURIComponent(s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,'').replace(/\r?\n/g,'\r\n'));
+const mailto=(to,sub,body)=>`mailto:${enc(to).replace('%40','@')}?subject=${enc(sub)}&body=${enc(body)}`;
+const fit=(to,sub,head,parts)=>{let b=head;const end=parts[parts.length-1],room=MAX-mailto(to,sub,'\n\n'+end).length;
+ for(const p of parts.slice(0,-1)){const add='\n\n'+p;if(enc(b+add).length<=room){b+=add;continue}const c=[...add];while(c.length>8&&enc(b+c.join('')+'……').length>room)c.pop();if(c.length>8)b+=c.join('')+'……';break}
+ return mailto(to,sub,b+'\n\n'+end)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{}try{const e=document.createElement('textarea');e.value=t;e.style.cssText='position:fixed;opacity:0';document.body.append(e);e.select();const ok=document.execCommand('copy');e.remove();return ok}catch{return false}};
+const save=(name,t)=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\uFEFF'+t.replace(/\r?\n/g,'\r\n')],{type:'text/plain;charset=utf-8'}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9e3)};
+$('warnGo').onclick=e=>{e.preventDefault();$('take').scrollIntoView({block:'center'})};
+// ── 以前的版本存在這台裝置上的紀錄：只列出、打開、刪除，不再新增
 const has=x=>x.st&&Object.values(x.st).some(t=>t.trim());
-const K='guanbian.v1',get=()=>{try{return JSON.parse(localStorage.getItem(K))||[]}catch{return[]}},set=a=>{try{let n=0;localStorage.setItem(K,JSON.stringify(a.filter(x=>has(x)||n++<20)))}catch{}};
-const put=r=>{const a=get().filter(x=>x.id!==r.id);const{id,at,q,bits,zhi,moving,kind,how,st}=r;a.unshift({id,at,q,bits,zhi,moving,kind,how,st});a.sort((x,y)=>y.id-x.id);set(a)};
-const hist=()=>{const a=get();$('hs').hidden=!a.length;$('hl').innerHTML=a.map((r,i)=>`<div class="hist"><button data-i="${i}"><b>${full(by[r.bits])}${r.moving.length?' → '+full(by[r.zhi]):''}</b><br><small>${E(r.at)}${r.q?'　'+E(r.q.slice(0,40)):''}${has(r)?(r.st.later?'　故事已寫到後來':'　後來怎麼了，還沒寫'):''}</small></button><button data-d="${i}" class="s">刪除</button></div>`).join('')};
-$('hl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=get();if(b.dataset.d){a.splice(+b.dataset.d,1);set(a);hist()}else show(a[+b.dataset.i],false)};
+const K='guanbian.v1',get=()=>{try{const a=JSON.parse(localStorage.getItem(K));return Array.isArray(a)?a.filter(r=>r&&by[r.bits]&&by[r.zhi]&&Array.isArray(r.moving)&&Array.isArray(r.how)):[]}catch{return[]}},set=a=>{try{a.length?localStorage.setItem(K,JSON.stringify(a)):localStorage.removeItem(K)}catch{}};
+const hist=()=>{const a=get();$('hs').hidden=!a.length;$('hl').innerHTML=a.map((r,i)=>`<div class="hist"><button data-i="${i}"><b>${full(by[r.bits])}${r.moving.length?' → '+full(by[r.zhi]):''}</b><br><small>${E(r.at)}${r.q?'　'+E(r.q.slice(0,40)):''}${has(r)?(r.st.later?'　有寫到後來':'　後來怎麼了，還沒寫'):''}</small></button><button data-d="${i}" class="s">刪除</button></div>`).join('')};
+$('hl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=get();if(b.dataset.d){a.splice(+b.dataset.d,1);set(a);hist()}else if(leave())show(a[+b.dataset.i])};
 $('hc').onclick=()=>{set([]);hist()};
 const done=(r,kind,how)=>show({...r,kind,how,q:$('q').value.trim(),at:new Date().toLocaleString('zh-TW',{hour12:false})});
 // ── 銅錢
@@ -289,12 +318,12 @@ let cs=[];const face=(f)=>`<div class="coin${f?' bk':''}"><b>${f?'':'字'}</b></
 const flipCoins=()=>{const a=new Uint8Array(3);crypto.getRandomValues(a);return[...a].map(x=>x&1)};
 const draw=()=>{$('throws').innerHTML=[0,1,2,3,4,5].map(i=>{const c=cs[i]!==undefined&&Core.coin(cs[i]);return`<i class="${c?'f ':''}${c&&c.yang?'y ':''}${c&&c.move?'m':''}"></i>`}).join('');$('toss').textContent=cs.length<6?`擲第 ${cs.length+1} 次`:'六次完成';$('toss').disabled=$('all').disabled=cs.length>5};
 const say=(i,b)=>{const c=Core.coin(b);return`${P[i]}爻：${b} 背 ${3-b} 字，${c.name}，${c.v}，${c.yang?'陽':'陰'}爻${c.move?'，會變':''}`};
-const toss=()=>{const f=flipCoins(),b=f[0]+f[1]+f[2];$('coins').innerHTML=f.map(face).join('');$('coins').classList.remove('go');void $('coins').offsetWidth;$('coins').classList.add('go');cs.push(b);$('cmsg').textContent=say(cs.length-1,b);draw();if(cs.length===6)fin(cs)};
+const toss=()=>{if(!cs.length&&!leave())return;const f=flipCoins(),b=f[0]+f[1]+f[2];$('coins').innerHTML=f.map(face).join('');$('coins').classList.remove('go');void $('coins').offsetWidth;$('coins').classList.add('go');cs.push(b);$('cmsg').textContent=say(cs.length-1,b);draw();if(cs.length===6)fin(cs)};
 const fin=a=>done(Core.fromCoins(a),'coin',a.map((b,i)=>say(i,b)));
 const reset=()=>{cs=[];$('coins').innerHTML=[0,0,0].map(face).join('');$('cmsg').textContent='心裡想著你的事，擲第一次。';draw()};
-$('toss').onclick=toss;$('all').onclick=()=>{while(cs.length<6)toss()};$('redo').onclick=reset;
+$('toss').onclick=toss;$('all').onclick=()=>{if(cs.length||leave())while(cs.length<6)toss()};$('redo').onclick=reset;
 $('own').innerHTML=P.map((p,i)=>`<label>第 ${i+1} 次（${p}爻）<select id="o${i}">${[0,1,2,3].map(b=>`<option value="${b}"${b===1?' selected':''}>${b} 背 ${3-b} 字</option>`).join('')}</select></label>`).join('');
-$('ownGo').onclick=()=>fin(P.map((_,i)=>+$('o'+i).value));
+$('ownGo').onclick=()=>leave()&&fin(P.map((_,i)=>+$('o'+i).value));
 // ── 梅花
 const nowH=()=>Core.hourNo(new Date().getHours()),hs=()=>`<label>時辰<select id="mh">${[...Core.ZHI].map((z,i)=>`<option value="${i+1}"${i+1===nowH()?' selected':''}>${z}時（${i+1}）</option>`).join('')}</select></label>`;
 const N=(id,l,v,min=1)=>`<label>${l}<input id="${id}" type="number" inputmode="numeric" min="${min}" max="99999" value="${v}"></label>`;
@@ -316,7 +345,7 @@ const M=[
 const local=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
 const mei=k=>{const m=M.find(x=>x[0]===k);$('mk').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
  $('mf').innerHTML=`<blockquote>「${m[2]}」<br><small>${W3}〈${m[3]}〉</small></blockquote>${m[4]()}<div class="row"><button class="b p" id="mg">起卦</button><span id="me" role="alert"></span></div>`;if($('mt'))$('mt').value=local();
- $('mg').onclick=()=>{try{$('me').textContent='';m[5]()}catch(e){$('me').textContent=e.message}}};
+ $('mg').onclick=()=>{if(leave())try{$('me').textContent='';m[5]()}catch(e){$('me').textContent=e.message}}};
 $('mk').innerHTML=M.map(m=>`<button data-k="${m[0]}">${m[1]}</button>`).join('');$('mk').onclick=e=>e.target.dataset.k&&mei(e.target.dataset.k);
 const tab=c=>{$('pCoin').hidden=!c;$('pMei').hidden=c;$('tCoin').setAttribute('aria-pressed',c);$('tMei').setAttribute('aria-pressed',!c)};
 $('tCoin').onclick=()=>tab(true);$('tMei').onclick=()=>tab(false);
